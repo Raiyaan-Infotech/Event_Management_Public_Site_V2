@@ -245,6 +245,8 @@ export function SignupSection({
     const [mobile, setMobile] = React.useState('');
     const [otpSent, setOtpSent] = React.useState(false);
     const [otp, setOtp] = React.useState('');
+    // Create Account stays locked until the OTP is sent and all 6 digits are typed.
+    const otpComplete = otpSent && /^\d{6}$/.test(otp);
     const [activeProvider, setActiveProvider] = React.useState<AuthProvider | null>(null);
 
     // Shows the result of a provider round trip, which comes back in the URL,
@@ -270,6 +272,11 @@ export function SignupSection({
         if (!fullName.trim() || !email.trim() || !mobile.trim()) {
             setStatus('error');
             setMessage('Please fill all mandatory fields.');
+            return;
+        }
+        if (!otpComplete) {
+            setStatus('error');
+            setMessage('Please send the OTP and enter the 6-digit code first.');
             return;
         }
         if (!PASSWORD_RULES.every((rule) => rule.test(password))) {
@@ -527,7 +534,8 @@ export function SignupSection({
                                     type="submit"
                                     disabled={
                                         status === 'submitting' ||
-                                        !PASSWORD_RULES.every((rule) => rule.test(password))
+                                        !PASSWORD_RULES.every((rule) => rule.test(password)) ||
+                                        !otpComplete
                                     }
                                     className="flex h-11 w-full items-center justify-center gap-2 rounded-lg text-[13.5px] font-bold text-white shadow-sm transition hover:opacity-90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
                                     style={{ backgroundColor: primary }}
