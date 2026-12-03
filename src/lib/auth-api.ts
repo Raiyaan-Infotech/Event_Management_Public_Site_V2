@@ -249,3 +249,37 @@ export async function verifyLoginOtp(payload: { mobile: string; otp: string }): 
         return { ok: false, message: 'Could not reach the server. Please try again.' };
     }
 }
+
+// ── Forgot password: 6-digit code to the registered email -> new password ──
+export type ResetResult = { ok: boolean; message: string; resendIn?: number };
+
+async function postReset(path: string, payload: Record<string, string>, fallback: string): Promise<ResetResult> {
+    try {
+        const response = await fetch(`${API_BASE}/public/website-clients/password/${path}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        const body = await readJson(response);
+        if (!response.ok || !body?.success) {
+            return {
+                ok: false,
+                message: response.status === 429
+                    ? 'Too many tries. Please wait a few minutes and try again.'
+                    : body?.message || fallback,
+            };
+        }
+        return { ok: true, message: body.message || '', resendIn: body.data?.resend_in };
+    } catch {
+        return { ok: false, message: 'Could not reach the server. Please try again.' };
+    }
+}
+
+export const requestPasswordReset = (email: string) =>
+    postReset('forgot', { email }, 'We could not send the code. Please try again.');
+
+export const verifyPasswordResetCode = (email: string, otp: string) =>
+    postReset('verify', { email, otp }, 'That code is not correct.');
+
+export const resetPassword = (email: string, otp: string, password: string, confirmPassword: string) =>
+    postReset('reset', { email, otp, password, confirm_password: confirmPassword }, 'We could not change the password. Please try again.');

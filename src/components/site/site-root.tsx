@@ -47,6 +47,7 @@ import {
 } from './sections/login-demo-section';
 import { LoginSection } from './sections/login-section';
 import { SignupSection } from './sections/signup-section';
+import { ForgotPasswordSection } from './sections/forgot-password-section';
 import { WebsiteLanguageProvider, useWebsiteLanguage } from './website-language-provider';
 
 function SiteRootInner({ bundle, initialPage = 'home' }: { bundle: SiteBundle; initialPage?: string }) {
@@ -396,6 +397,9 @@ function extractList(raw: unknown): AnyRecord[] {
     ),
     signup: (
       <SignupSection theme={theme} companyName={companyName} onNavigate={handleNavigate} />
+    ),
+    'forgot-password': (
+      <ForgotPasswordSection theme={theme} companyName={companyName} onNavigate={handleNavigate} />
     ),
   };
 

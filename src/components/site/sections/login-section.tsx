@@ -571,13 +571,10 @@ export function LoginSection({
         redirectToPortal();
     };
 
-    // `/signup` is a real route; `/forgot-password` is not built yet, so that
-    // one swallows the click rather than pushing to a 404. Drop it from the
-    // set once the route exists — the markup already points at the right path.
-    const UNBUILT_ROUTES = new Set(['/forgot-password']);
+    // `/signup` and `/forgot-password` are both real routes now (2026-12-03).
     const navigate = (href: string) => (event: React.MouseEvent) => {
         event.preventDefault();
-        if (!onNavigate || UNBUILT_ROUTES.has(href)) return;
+        if (!onNavigate) return;
         onNavigate(href);
     };
 
