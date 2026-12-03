@@ -642,8 +642,8 @@ export function SocialButtons({
     only?: AuthProvider[];
 }) {
     const providers: { key: AuthProvider; label: string; Mark: (props: { className?: string }) => React.JSX.Element }[] = [
+        // Facebook removed from the UI on request (Jamal, 2026-12-03); Google only.
         { key: 'google', label: 'Continue with Google', Mark: GoogleMark },
-        { key: 'facebook', label: 'Continue with Facebook', Mark: FacebookMark },
     ];
 
     return (
