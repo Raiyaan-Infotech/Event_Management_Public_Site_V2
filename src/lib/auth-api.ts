@@ -15,6 +15,34 @@ export interface RegisterPayload {
     dial_code?: string;
     mobile?: string;
     password: string;
+    /** The 6-digit signup OTP sent on WhatsApp (required when a mobile is given). */
+    otp?: string;
+}
+
+/** "Send OTP" on the signup form: a 6-digit code to the number on WhatsApp. */
+export async function requestSignupOtp(payload: { mobile: string; dial_code: string }): Promise<{
+    ok: boolean; message: string; resendIn?: number; devCode?: string;
+}> {
+    try {
+        const response = await fetch(`${API_BASE}/public/website-clients/signup/otp`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        let body: any = null;
+        try { body = await response.json(); } catch { body = null; }
+        if (!response.ok || !body?.success) {
+            return {
+                ok: false,
+                message: response.status === 429
+                    ? 'Too many tries. Please wait a few minutes and try again.'
+                    : body?.message || 'We could not send the OTP. Please try again.',
+            };
+        }
+        return { ok: true, message: body.message || 'OTP sent.', resendIn: body.data?.resend_in, devCode: body.data?.dev_code };
+    } catch {
+        return { ok: false, message: 'Could not reach the server. Please try again.' };
+    }
 }
 
 export interface RegisterResult {

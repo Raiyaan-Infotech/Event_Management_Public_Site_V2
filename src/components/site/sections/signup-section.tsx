@@ -26,10 +26,13 @@ import {
     Send,
     Star,
     ClipboardList,
+    Loader2,
 } from 'lucide-react';
 import type { ThemeColors } from './preview-shared';
 import { toast } from 'sonner';
-import { registerWebsiteClient } from '@/lib/auth-api';
+import { registerWebsiteClient, requestSignupOtp } from '@/lib/auth-api';
+
+const digitsOf = (v: string) => v.replace(/\D/g, '');
 import {
     tintOf,
     MobileNumberField,
@@ -245,6 +248,14 @@ export function SignupSection({
     const [mobile, setMobile] = React.useState('');
     const [otpSent, setOtpSent] = React.useState(false);
     const [otp, setOtp] = React.useState('');
+    // Real WhatsApp OTP (2026-12-03): sending state + resend countdown.
+    const [otpSending, setOtpSending] = React.useState(false);
+    const [resendIn, setResendIn] = React.useState(0);
+    React.useEffect(() => {
+        if (resendIn <= 0) return;
+        const id = window.setTimeout(() => setResendIn((s) => s - 1), 1000);
+        return () => window.clearTimeout(id);
+    }, [resendIn]);
     // Create Account stays locked until the OTP is sent and all 6 digits are typed.
     const otpComplete = otpSent && /^\d{6}$/.test(otp);
     const [activeProvider, setActiveProvider] = React.useState<AuthProvider | null>(null);
@@ -259,9 +270,43 @@ export function SignupSection({
     const [status, setStatus] = React.useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
     const [message, setMessage] = React.useState('');
 
+    /** "Send OTP" / "Resend OTP": a real 6-digit code on WhatsApp (MSG91). */
+    const sendOtp = async () => {
+        if (otpSending || resendIn > 0) return;
+        if (digitsOf(mobile).length < 6) {
+            setStatus('error');
+            setMessage('Please enter a valid mobile number.');
+            return;
+        }
+        setOtpSending(true);
+        setMessage('');
+        const result = await requestSignupOtp({ mobile: mobile.trim(), dial_code: dialCode });
+        setOtpSending(false);
+        if (!result.ok) {
+            setStatus('error');
+            setMessage(result.message);
+            return;
+        }
+        setStatus('idle');
+        setOtp('');
+        setOtpSent(true);
+        setResendIn(result.resendIn || 60);
+        toast.success(result.devCode ? `${result.message} Code: ${result.devCode}` : result.message);
+    };
+
+    // A different number needs a new code.
+    const changeMobile = (value: string) => {
+        setMobile(value);
+        if (otpSent) { setOtpSent(false); setOtp(''); setResendIn(0); }
+    };
+    const changeDialCode = (value: string) => {
+        setDialCode(value);
+        if (otpSent) { setOtpSent(false); setOtp(''); setResendIn(0); }
+    };
+
     /**
-     * Creates a real client record. The OTP boxes above are NOT part of this —
-     * no SMS provider is configured, so the mobile number is stored unverified.
+     * Creates a real client record. The server checks the WhatsApp OTP sent to
+     * the number (wrong / expired / too many tries come back as the message).
      */
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
@@ -294,6 +339,7 @@ export function SignupSection({
             dial_code: dialCode,
             mobile: mobile.trim(),
             password,
+            otp,
         });
 
         setStatus(result.ok ? 'success' : 'error');
@@ -500,9 +546,9 @@ export function SignupSection({
                                     label={t('signup.mobile_label', 'Mobile Number')}
                                     placeholder={t('signup.mobile_placeholder', 'Enter your mobile number')}
                                     value={mobile}
-                                    onChange={setMobile}
+                                    onChange={changeMobile}
                                     dialCode={dialCode}
-                                    onDialCodeChange={setDialCode}
+                                    onDialCodeChange={changeDialCode}
                                     required
                                 />
 
@@ -515,18 +561,34 @@ export function SignupSection({
                                         <p className="mt-2.5 text-center text-[11.5px]" style={{ color: theme.secondaryText }}>
                                             {t('signup.otp_sent_to', 'Sent to')}{' '}
                                             <span className="font-semibold">{dialCode} {mobile}</span>
+                                            {t('signup.otp_on_whatsapp', ' on WhatsApp')}
+                                        </p>
+                                        <p className="mt-1.5 text-center text-[11.5px]">
+                                            <button
+                                                type="button"
+                                                onClick={() => void sendOtp()}
+                                                disabled={otpSending || resendIn > 0}
+                                                className="font-bold hover:underline disabled:cursor-not-allowed disabled:no-underline disabled:opacity-60"
+                                                style={{ color: primary }}
+                                            >
+                                                {otpSending
+                                                    ? t('signup.sending_otp', 'Sending...')
+                                                    : resendIn > 0
+                                                        ? `${t('signup.resend_otp_in', 'Resend OTP in')} ${resendIn}s`
+                                                        : t('signup.resend_otp', 'Resend OTP')}
+                                            </button>
                                         </p>
                                     </div>
                                 ) : (
                                     <button
                                         type="button"
-                                        disabled={mobile.length < 6}
-                                        onClick={() => setOtpSent(true)}
+                                        disabled={digitsOf(mobile).length < 6 || otpSending}
+                                        onClick={() => void sendOtp()}
                                         className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border text-[12.5px] font-bold transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                                         style={{ borderColor: tint(35), color: primary }}
                                     >
-                                        <Send className="h-3.5 w-3.5" />
-                                        {t('signup.send_otp', 'Send OTP')}
+                                        {otpSending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+                                        {otpSending ? t('signup.sending_otp', 'Sending...') : t('signup.send_otp', 'Send OTP')}
                                     </button>
                                 )}
 
