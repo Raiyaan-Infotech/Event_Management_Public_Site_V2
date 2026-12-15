@@ -38,6 +38,9 @@ export function ForgotPasswordSection({
     const [busy, setBusy] = React.useState(false);
     const [error, setError] = React.useState('');
     const [resendIn, setResendIn] = React.useState(0);
+    // 'set' = a Google account with no password yet: the same steps, worded "Set your password" (2026-12-15).
+    const [mode, setMode] = React.useState<'set' | 'reset'>('reset');
+    const setting = mode === 'set';
 
     // Resend countdown.
     React.useEffect(() => {
@@ -66,6 +69,7 @@ export function ForgotPasswordSection({
             return;
         }
         toast.success(result.message);
+        setMode(result.mode === 'set' ? 'set' : 'reset');
         setOtp('');
         setResendIn(result.resendIn || 60);
         setStep('code');
@@ -137,13 +141,19 @@ export function ForgotPasswordSection({
     const TITLES: Record<Step, [string, string]> = {
         email: [t('forgot.title', 'Forgot your password?'), t('forgot.subtitle', 'Enter the email you registered with. We will send you a 6-digit code.')],
         code: [t('forgot.code_title', 'Enter the code'), `${t('forgot.code_subtitle', 'We sent a 6-digit code to')} ${email.trim()}`],
-        password: [t('forgot.password_title', 'Choose a new password'), t('forgot.password_subtitle', 'Use at least 8 characters with a number and an uppercase letter.')],
-        done: [t('forgot.done_title', 'Password changed'), t('forgot.done_subtitle', 'You can now log in with your new password.')],
+        password: setting
+            ? [t('forgot.set_title', 'Set your password'), t('forgot.set_subtitle', 'Your account signs in with Google. Choose a password so you can also log in with your email. Use at least 8 characters with a number and an uppercase letter.')]
+            : [t('forgot.password_title', 'Choose a new password'), t('forgot.password_subtitle', 'Use at least 8 characters with a number and an uppercase letter.')],
+        done: setting
+            ? [t('forgot.set_done_title', 'Password set'), t('forgot.set_done_subtitle', 'You can now log in with Google or with your email and password.')]
+            : [t('forgot.done_title', 'Password changed'), t('forgot.done_subtitle', 'You can now log in with your new password.')],
     };
     const BUTTONS: Record<Exclude<Step, 'done'>, [string, string]> = {
         email: [t('forgot.send_code', 'Send Code'), t('forgot.sending', 'Sending...')],
         code: [t('forgot.verify', 'Verify Code'), t('forgot.verifying', 'Verifying...')],
-        password: [t('forgot.save', 'Change Password'), t('forgot.saving', 'Saving...')],
+        password: setting
+            ? [t('forgot.set_save', 'Set Password'), t('forgot.saving', 'Saving...')]
+            : [t('forgot.save', 'Change Password'), t('forgot.saving', 'Saving...')],
     };
 
     return (
@@ -223,7 +233,7 @@ export function ForgotPasswordSection({
                             {step === 'password' && (
                                 <>
                                     <div>
-                                        {label('forgot-password', t('forgot.new_password', 'New Password'))}
+                                        {label('forgot-password', setting ? t('forgot.set_password', 'Password') : t('forgot.new_password', 'New Password'))}
                                         <div className="relative">
                                             <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                                             <input
@@ -251,7 +261,7 @@ export function ForgotPasswordSection({
                                         </div>
                                     </div>
                                     <div>
-                                        {label('forgot-confirm', t('forgot.confirm_password', 'Confirm New Password'))}
+                                        {label('forgot-confirm', setting ? t('forgot.set_confirm', 'Confirm Password') : t('forgot.confirm_password', 'Confirm New Password'))}
                                         <div className="relative">
                                             <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                                             <input

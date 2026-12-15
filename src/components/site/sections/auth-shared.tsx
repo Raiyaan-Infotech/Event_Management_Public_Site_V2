@@ -838,13 +838,26 @@ export function useSocialAuthResult() {
         window.history.replaceState({}, '', window.location.pathname + (query ? `?${query}` : ''));
     }, []);
 
-    // Closing the mobile step — verified or skipped — is what finally confirms
-    // the sign-in. No defer needed: this runs from a click, long after mount.
+    // Finishing the mobile step (the number verified) is what finally confirms
+    // the sign-in, AND sends the visitor to the portal. Before 2026-12-15 it only
+    // raised the toast and left them on the login page, signed in but stuck
+    // (Jamal: "toast show success but not go that portal").
     const finishMobileStep = React.useCallback(() => {
         setMobileToken(null);
         const message = pendingSuccess.current;
         pendingSuccess.current = null;
-        if (message) toast.success(message);
+        if (!message) return;
+        toast.success(message);
+        const destination = resolveDestination();
+        if (destination) {
+            // Same short defer as the no-mobile path, so the toast is painted first.
+            window.setTimeout(() => window.location.assign(destination), 600);
+        } else {
+            console.error(
+                `[auth] ${CLIENT_PORTAL_ENV} is not set, so a signed-in client cannot be ` +
+                'sent to the portal. Set it and redeploy.'
+            );
+        }
     }, []);
 
     return { mobileToken, clearMobileToken: finishMobileStep };
@@ -879,8 +892,9 @@ async function postMobile(path: string, body: unknown) {
  *
  * Not dismissible by clicking the backdrop: the token lives only in memory, so
  * closing this by accident loses the only chance to verify without signing in
- * again. "Skip for now" is an explicit choice, and the account works without a
- * number.
+ * again. There is no "Skip": the number is mandatory (Jamal, 2026-12-15), and an
+ * account still without one is asked again on its next Google sign-in (the
+ * callback sends needs_mobile while `mobile` is empty).
  */
 export function MobileVerifyDialog({
     token,
@@ -937,7 +951,7 @@ export function MobileVerifyDialog({
                     Verify your mobile number
                 </h2>
                 <p className="mt-1 break-words text-[12.5px] leading-5 text-slate-500">
-                    You are signed in. Add a mobile number to finish setting up your account.
+                    Add and verify your mobile number to continue to your dashboard.
                 </p>
 
                 <div className="mt-5 flex flex-col gap-4">
@@ -970,8 +984,8 @@ export function MobileVerifyDialog({
                         {busy ? 'Please wait...' : sent ? 'Verify & Continue' : 'Send OTP'}
                     </button>
 
-                    <div className="flex items-center justify-between">
-                        {sent ? (
+                    {sent && (
+                        <div className="flex items-center">
                             <button
                                 type="button"
                                 onClick={send}
@@ -981,17 +995,8 @@ export function MobileVerifyDialog({
                             >
                                 Resend code
                             </button>
-                        ) : (
-                            <span />
-                        )}
-                        <button
-                            type="button"
-                            onClick={onDone}
-                            className="text-[12px] font-semibold text-slate-500 hover:underline"
-                        >
-                            Skip for now
-                        </button>
-                    </div>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

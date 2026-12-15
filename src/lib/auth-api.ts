@@ -279,7 +279,8 @@ export async function verifyLoginOtp(payload: { mobile: string; otp: string }): 
 }
 
 // ── Forgot password: 6-digit code to the registered email -> new password ──
-export type ResetResult = { ok: boolean; message: string; resendIn?: number };
+/** mode 'set' = the account has no password yet (signed up with Google): "Set your password" wording. */
+export type ResetResult = { ok: boolean; message: string; resendIn?: number; mode?: 'set' | 'reset' };
 
 async function postReset(path: string, payload: Record<string, string>, fallback: string): Promise<ResetResult> {
     try {
@@ -297,7 +298,7 @@ async function postReset(path: string, payload: Record<string, string>, fallback
                     : body?.message || fallback,
             };
         }
-        return { ok: true, message: body.message || '', resendIn: body.data?.resend_in };
+        return { ok: true, message: body.message || '', resendIn: body.data?.resend_in, mode: body.data?.mode };
     } catch {
         return { ok: false, message: 'Could not reach the server. Please try again.' };
     }
