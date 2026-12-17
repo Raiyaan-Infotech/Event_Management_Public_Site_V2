@@ -17,8 +17,9 @@ const config: Config = {
   	},
   	extend: {
   		fontFamily: {
-  			sans: ['var(--font-poppins)', 'Arial', 'sans-serif'],
-  			serif: ['var(--font-lora)', 'Georgia', 'serif'],
+  			// Same stack site-root.tsx falls back to; the tenant's own font is applied on top of it.
+  			sans: ['Inter', '"Inter Fallback"', 'ui-sans-serif', 'system-ui', '-apple-system', '"Segoe UI"', 'sans-serif'],
+  			serif: ['Georgia', 'serif'],
   		},
   		colors: {
   			border: 'hsl(var(--border))',
