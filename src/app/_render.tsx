@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { loadSite } from '@/lib/site';
 import { SiteRoot } from '@/components/site/site-root';
+import { collectIconNames, loadIconData } from '@/lib/site-icons';
 
 /**
  * Every public route is the same render with a different page key, so the
@@ -37,7 +38,10 @@ export async function renderPage({
   const defaultLanguage = bundle.languages.find((l) => l.is_default)?.code || 'en';
   const active = bundle.translations?.language?.code || defaultLanguage;
 
-  return <SiteRoot bundle={bundle} initialPage={page} language={String(active)} />;
+  // The site's icons, fetched here so they are in the first paint (lib/site-icons.ts).
+  const icons = await loadIconData(collectIconNames(bundle));
+
+  return <SiteRoot bundle={bundle} initialPage={page} language={String(active)} icons={icons} />;
 }
 
 export type SiteRouteProps = {

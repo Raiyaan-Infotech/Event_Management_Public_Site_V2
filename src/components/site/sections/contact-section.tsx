@@ -216,7 +216,7 @@ function ContactSectionBase({ contact, theme }: { contact: ContactData; theme: T
                           className="flex h-9 w-9 items-center justify-center rounded-full text-white transition hover:opacity-80"
                           style={{ backgroundColor: link.color || theme.primaryButton }}
                         >
-                          <Icon icon={iconKey} className="h-4 w-4" />
+                          <Icon ssr icon={iconKey} className="h-4 w-4" />
                         </a>
                       );
                     })}

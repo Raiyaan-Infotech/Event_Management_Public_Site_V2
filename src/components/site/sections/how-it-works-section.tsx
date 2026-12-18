@@ -60,7 +60,7 @@ function DynamicStepGraphic({ step, accent }: { step: StepItem; accent: { bg: st
         className="flex h-14 w-14 items-center justify-center rounded-xl text-white shadow-xs"
         style={{ backgroundColor: accent.fg }}
       >
-        <Icon icon={iconName(step.iconKey)} className="h-7 w-7 text-white" />
+        <Icon ssr icon={iconName(step.iconKey)} className="h-7 w-7 text-white" />
       </div>
     </div>
   );
@@ -173,7 +173,7 @@ function HowItWorksSectionBase({ steps, theme }: { steps: StepItem[]; theme: The
                         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg"
                         style={{ backgroundColor: accent.bg }}
                       >
-                        <Icon icon={iconName(step.iconKey)} className="h-5 w-5" style={{ color: accent.fg }} />
+                        <Icon ssr icon={iconName(step.iconKey)} className="h-5 w-5" style={{ color: accent.fg }} />
                       </div>
                       {hasBadgeText ? (
                         <div className="min-w-0 text-left">

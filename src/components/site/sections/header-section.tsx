@@ -98,7 +98,7 @@ function HeaderSectionBase({ theme, header, navItems, socialLinks, companyName, 
                     className="flex h-5 w-5 items-center justify-center transition opacity-90 hover:opacity-100"
                     style={{ color }}
                   >
-                    <Icon icon={iconKey} width="14" height="14" />
+                    <Icon ssr icon={iconKey} width="14" height="14" />
                   </a>
                 );
               })}

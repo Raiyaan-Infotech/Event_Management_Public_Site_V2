@@ -93,7 +93,7 @@ function FooterSectionBase({ footer, socialLinks, theme, onNavigate }: { footer:
                     rel="noopener noreferrer"
                     className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200 hover:text-slate-900 hover:scale-105"
                   >
-                    <Icon icon={iconKey} className="h-3.5 w-3.5" />
+                    <Icon ssr icon={iconKey} className="h-3.5 w-3.5" />
                   </a>
                 );
               })}

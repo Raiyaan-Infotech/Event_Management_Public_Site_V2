@@ -131,7 +131,7 @@ function FeaturesSectionBase({ features, theme }: { features: FeatureItem[]; the
                   {item.customIconUrl ? (
                     <img src={item.customIconUrl} alt="" className="h-5 w-5 object-contain" />
                   ) : (
-                    <Icon icon={iconName} className="h-5 w-5" style={{ color: accent.fg }} />
+                    <Icon ssr icon={iconName} className="h-5 w-5" style={{ color: accent.fg }} />
                   )}
                 </div>
 

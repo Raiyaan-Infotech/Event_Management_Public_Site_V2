@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
+import { addCollection, type IconifyJSON } from '@iconify/react';
 import type { SiteBundle } from '@/lib/site';
 import {
   parseThemeColors,
@@ -506,7 +507,24 @@ function extractList(raw: unknown): AnyRecord[] {
  * The rendered site. Data is fetched on the server and handed down, so this
  * whole tree server-renders on first paint — nothing here waits on the client.
  */
-export function SiteRoot({ bundle, initialPage = 'home', language }: { bundle: SiteBundle; initialPage?: string; language: string }) {
+export function SiteRoot({
+  bundle,
+  initialPage = 'home',
+  language,
+  icons,
+}: {
+  bundle: SiteBundle;
+  initialPage?: string;
+  language: string;
+  /** Icon data the server fetched for this site (lib/site-icons.ts). */
+  icons?: IconifyJSON[];
+}) {
+  // Registered during the first render — on the server too — so <Icon ssr> draws
+  // them straight into the HTML instead of fetching from api.iconify.design later.
+  React.useState(() => {
+    for (const set of icons || []) addCollection(set);
+    return true;
+  });
   return (
     <WebsiteLanguageProvider
       languages={bundle.languages as never}
