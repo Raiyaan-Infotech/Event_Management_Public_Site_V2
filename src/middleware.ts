@@ -49,7 +49,11 @@ export function middleware(request: NextRequest) {
   // `_` means "this tenant's default language". The default varies per tenant
   // and middleware must not make a network call to find out, so the decision is
   // deferred to the page, which already has the bundle.
-  const lang = (searchParams.get('lang') || '_').toLowerCase();
+  // Only something shaped like a language code ("en", "hi", "pt-br") is kept.
+  // Any other ?lang= became its own cached page plus a backend call, so random
+  // values could fill the cache (Vercel review 2026-12-19).
+  const asked = (searchParams.get('lang') || '').toLowerCase();
+  const lang = /^[a-z]{2}(-[a-z]{2,4})?$/.test(asked) ? asked : '_';
 
   const url = request.nextUrl.clone();
   url.pathname = `${INTERNAL_PREFIX}/${host}/${encodeURIComponent(lang)}${pathname === '/' ? '' : pathname}`;

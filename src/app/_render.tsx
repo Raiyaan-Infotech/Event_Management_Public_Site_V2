@@ -35,6 +35,10 @@ export async function renderPage({
   if (!bundle) notFound();
   if (bundle.site.status !== 'published') notFound();
 
+  // A language this site does not have is a 404, not a copy of the default
+  // page cached under yet another key.
+  if (requested && bundle.languages.length > 0 && !bundle.languages.some((l) => String(l.code).toLowerCase() === requested.toLowerCase())) notFound();
+
   const defaultLanguage = bundle.languages.find((l) => l.is_default)?.code || 'en';
   const active = bundle.translations?.language?.code || defaultLanguage;
 
