@@ -98,7 +98,8 @@ const REVALIDATE_SECONDS = Number(process.env.PUBLIC_SITE_REVALIDATE || 60);
 async function apiGet<T>(path: string, tag: string): Promise<T | null> {
   try {
     const res = await fetch(`${API_BASE}${path}`, {
-      next: { revalidate: REVALIDATE_SECONDS, tags: [tag] },
+      // `site` = every tenant, refreshed by /api/revalidate when the builder saves.
+      next: { revalidate: REVALIDATE_SECONDS, tags: [tag, 'site'] },
       headers: { Accept: 'application/json' },
     });
     if (!res.ok) return null;
