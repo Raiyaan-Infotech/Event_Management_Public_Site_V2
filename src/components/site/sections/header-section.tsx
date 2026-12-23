@@ -39,6 +39,18 @@ function HeaderSectionBase({ theme, header, navItems, socialLinks, companyName, 
     return () => document.removeEventListener('mousedown', close);
   }, [langMenuOpen]);
 
+  // Escape closes whichever menu is open (keyboard and screen-reader users).
+  React.useEffect(() => {
+    if (!langMenuOpen && !mobileMenuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setLangMenuOpen(false);
+      setMobileMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [langMenuOpen, mobileMenuOpen]);
+
   const [, setIconsLoaded] = React.useState(false);
 
   // Explicitly preload social icons from Iconify API (https://api.iconify.design)
@@ -68,16 +80,16 @@ function HeaderSectionBase({ theme, header, navItems, socialLinks, companyName, 
         <div className="mx-auto flex min-h-8 w-full max-w-[1280px] items-center justify-between gap-3 px-4 text-[11px] font-medium sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3 overflow-hidden text-white/90">
             {phone ? (
-              <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
-                <Phone className="h-3 w-3" /> {phone}
-              </span>
+              <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className="flex shrink-0 items-center gap-1.5 whitespace-nowrap hover:underline">
+                <Phone className="h-3 w-3" aria-hidden="true" /> {phone}
+              </a>
             ) : null}
             {phone && email ? <span className="h-4 w-px bg-white/35" /> : null}
             {email ? (
-              <span className="hidden min-w-0 items-center gap-1.5 truncate sm:flex">
-                <Mail className="h-3 w-3 shrink-0" />
+              <a href={`mailto:${email}`} className="hidden min-w-0 items-center gap-1.5 truncate hover:underline sm:flex">
+                <Mail className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span className="truncate">{email}</span>
-              </span>
+              </a>
             ) : null}
           </div>
           {header.showSocialIcons && socialLinks.length ? (
@@ -95,7 +107,7 @@ function HeaderSectionBase({ theme, header, navItems, socialLinks, companyName, 
                     aria-label={label}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex h-5 w-5 items-center justify-center transition opacity-90 hover:opacity-100"
+                    className="relative flex h-5 w-5 items-center justify-center transition opacity-90 hover:opacity-100 after:absolute after:-inset-1.5 after:content-['']"
                     style={{ color }}
                   >
                     <Icon ssr icon={iconKey} width="14" height="14" />
@@ -168,9 +180,9 @@ function HeaderSectionBase({ theme, header, navItems, socialLinks, companyName, 
                     return (
                       <div key={item.id} className="group relative shrink-0">
                         <a href={item.href} onClick={(e) => handleNavClick(e, item)} className="flex items-center gap-1 py-7 whitespace-nowrap transition hover:opacity-70" style={{ color: isActive ? theme.primaryButton : undefined }}>
-                          {item.label} <ChevronDown className="h-3.5 w-3.5 transition group-hover:rotate-180" />
+                          {item.label} <ChevronDown className="h-3.5 w-3.5 transition group-hover:rotate-180" aria-hidden="true" />
                         </a>
-                        <div className="invisible absolute left-0 top-full z-30 min-w-[200px] -translate-y-1 rounded-xl border border-slate-100 bg-white py-2 opacity-0 shadow-xl transition-all group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+                        <div className="invisible absolute left-0 top-full z-30 min-w-[200px] -translate-y-1 rounded-xl border border-slate-100 bg-white py-2 opacity-0 shadow-xl transition-all group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
                           {item.children.map((child, childIndex) => (
                             <a key={`${childIndex}-${child.label}`} href={child.href} onClick={(e) => handleNavClick(e, child)} className="block px-4 py-2 text-[12px] font-semibold text-slate-700 whitespace-nowrap transition hover:bg-slate-50" style={{ color: theme.primaryButton }}>
                               {child.label}
@@ -192,10 +204,10 @@ function HeaderSectionBase({ theme, header, navItems, socialLinks, companyName, 
 
                 {overflowItems.length > 0 && (
                   <div className="group relative shrink-0">
-                    <button type="button" className="flex items-center gap-1 py-7 whitespace-nowrap transition hover:opacity-70" style={{ color: theme.primaryButton }}>
-                      {t('header.more', 'More')} <ChevronDown className="h-3.5 w-3.5 transition group-hover:rotate-180" />
+                    <button type="button" aria-haspopup="true" className="flex items-center gap-1 py-7 whitespace-nowrap transition hover:opacity-70" style={{ color: theme.primaryButton }}>
+                      {t('header.more', 'More')} <ChevronDown className="h-3.5 w-3.5 transition group-hover:rotate-180" aria-hidden="true" />
                     </button>
-                    <div className="invisible absolute right-0 top-full z-30 min-w-[180px] -translate-y-1 rounded-xl border border-slate-100 bg-white py-2 opacity-0 shadow-xl transition-all group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+                    <div className="invisible absolute right-0 top-full z-30 min-w-[180px] -translate-y-1 rounded-xl border border-slate-100 bg-white py-2 opacity-0 shadow-xl transition-all group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
                       {overflowItems.map((item) => (
                         <a key={item.id} href={item.href} onClick={(e) => handleNavClick(e, item)} className="block px-4 py-2 text-[12px] font-semibold text-slate-700 whitespace-nowrap transition hover:bg-slate-50" style={{ color: theme.primaryButton }}>
                           {item.label}
@@ -264,38 +276,38 @@ function HeaderSectionBase({ theme, header, navItems, socialLinks, companyName, 
             {/* Login button — Website Builder > Nav Menu > "Login" toggle
                 (basic_information.show_login). */}
             {header.showLogin ? (
-              <button
-                type="button"
-                onClick={() => onNavigate('/login')}
-                className="h-9 items-center justify-center rounded-lg border border-slate-200 bg-white px-3.5 sm:px-4 text-[12.5px] font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 active:scale-95 whitespace-nowrap"
+              <a
+                href="/login"
+                onClick={(e) => handleNavClick(e, { href: '/login' })}
+                className="inline-flex h-9 items-center justify-center rounded-lg border border-slate-200 bg-white px-3.5 sm:px-4 text-[12.5px] font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 active:scale-95 whitespace-nowrap"
               >
                 {t('header.login', 'Login')}
-              </button>
+              </a>
             ) : null}
 
             {/* Get Started button — Website Builder > Nav Menu > "Get Started"
                 toggle (basic_information.show_signin). */}
             {header.showSignIn ? (
-              <button
-                type="button"
-                onClick={() => onNavigate('/signup')}
-                className="h-9 items-center justify-center rounded-lg px-3.5 sm:px-4 text-[12.5px] font-bold text-white shadow-xs transition hover:opacity-90 active:scale-95 whitespace-nowrap"
+              <a
+                href="/signup"
+                onClick={(e) => handleNavClick(e, { href: '/signup' })}
+                className="inline-flex h-9 items-center justify-center rounded-lg px-3.5 sm:px-4 text-[12.5px] font-bold text-white shadow-xs transition hover:opacity-90 active:scale-95 whitespace-nowrap"
                 style={{ backgroundColor: theme.primaryButton || '#ec4899' }}
               >
                 {t('hero.get_started', 'Get Started')}
-              </button>
+              </a>
             ) : null}
           </div>
 
           {/* Mobile hamburger */}
-          <button type="button" onClick={() => setMobileMenuOpen((o) => !o)} className="flex h-10 w-10 items-center justify-center rounded border border-slate-200 bg-white shadow-sm lg:hidden" aria-label="Toggle menu">
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          <button type="button" onClick={() => setMobileMenuOpen((o) => !o)} className="flex h-10 w-10 items-center justify-center rounded border border-slate-200 bg-white shadow-sm lg:hidden" aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileMenuOpen} aria-controls="site-mobile-menu">
+            {mobileMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
         </div>
 
         {/* Mobile dropdown */}
         {mobileMenuOpen ? (
-          <nav className="border-t border-slate-200 bg-white px-4 py-3 lg:hidden">
+          <nav id="site-mobile-menu" aria-label="Main" className="max-h-[calc(100dvh-110px)] overflow-y-auto overscroll-contain border-t border-slate-200 bg-white px-4 py-3 lg:hidden">
             <div className="mx-auto flex w-full flex-col gap-1">
               {navItems.map((item) => (
                 <React.Fragment key={item.id}>
@@ -309,6 +321,18 @@ function HeaderSectionBase({ theme, header, navItems, socialLinks, companyName, 
                   ))}
                 </React.Fragment>
               ))}
+              {/* The bar hides Login / Get Started below `sm`, so phones
+                  reach them here instead. Same toggles as the bar. */}
+              {header.showLogin ? (
+                <a href="/login" onClick={(e) => handleNavClick(e, { href: '/login' })} className="rounded px-3 py-2 text-[13px] font-bold hover:bg-slate-100 sm:hidden" style={{ color: theme.primaryButton }}>
+                  {t('header.login', 'Login')}
+                </a>
+              ) : null}
+              {header.showSignIn ? (
+                <a href="/signup" onClick={(e) => handleNavClick(e, { href: '/signup' })} className="rounded px-3 py-2 text-[13px] font-bold hover:bg-slate-100 sm:hidden" style={{ color: theme.primaryButton }}>
+                  {t('hero.get_started', 'Get Started')}
+                </a>
+              ) : null}
             </div>
           </nav>
         ) : null}

@@ -108,7 +108,7 @@ function SiteRootInner({ bundle, initialPage = 'home' }: { bundle: SiteBundle; i
   // On the default language `translator` is a pass-through and the records are
   // returned untouched. Section names must match FIELD_CATALOG in the backend's
   // websiteBuilderTranslation.service.js.
-  const { translator, direction, isLoadingBundle } = useWebsiteLanguage();
+  const { t, translator, direction, isLoadingBundle } = useWebsiteLanguage();
 
   // ── Font Family Hook ───────────────────────────────────────────────────────
   const fontFamily = String((themeRaw as AnyRecord)?.font_family || (themeRaw as AnyRecord)?.font || (basicInfoRaw as AnyRecord)?.font_family || 'Inter');
@@ -463,7 +463,7 @@ function extractList(raw: unknown): AnyRecord[] {
           underneath rather than blanking the page, since the switch is
           usually fast. */}
       {isLoadingBundle && (
-        <div className="fixed inset-0 z-[250] flex items-center justify-center bg-white/70 backdrop-blur-[1px]">
+        <div role="status" aria-live="polite" className="fixed inset-0 z-[250] flex items-center justify-center bg-white/70 backdrop-blur-[1px]">
           <div className="flex items-center gap-3 rounded-full bg-white px-5 py-3 shadow-xl ring-1 ring-slate-200">
             <div
               className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200"
@@ -473,6 +473,14 @@ function extractList(raw: unknown): AnyRecord[] {
           </div>
         </div>
       )}
+
+      {/* Keyboard users land here first and can jump past the header. */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[300] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-[13px] focus:font-bold focus:text-slate-900 focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+      >
+        {t('header.skip_to_content', 'Skip to content')}
+      </a>
 
       <HeaderSection
         theme={theme}
@@ -487,7 +495,7 @@ function extractList(raw: unknown): AnyRecord[] {
         onNavigate={handleNavigate}
       />
 
-      <main>{mainContent}</main>
+      <main id="main-content" tabIndex={-1} className="scroll-mt-28 focus:outline-none">{mainContent}</main>
 
       {footer.present ? (
         <FooterSection

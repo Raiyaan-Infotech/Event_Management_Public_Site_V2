@@ -1,4 +1,7 @@
+import type { Metadata } from 'next';
 import { renderPage } from '@/app/_render';
+import { loadSite } from '@/lib/site';
+import { buildLegalPages, findPageForViewKey, viewKeyFromHref } from '@/components/site/sections/preview-shared';
 
 // Must be a literal; see the sibling routes.
 export const revalidate = 60;
@@ -11,6 +14,19 @@ export const revalidate = 60;
 export const dynamicParams = true;
 export async function generateStaticParams() {
   return [];
+}
+
+/** The custom page's own title (Terms, Privacy, …) as the tab title. */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ host: string; lang: string; slug: string }>;
+}): Promise<Metadata> {
+  const { host, lang, slug } = await params;
+  const bundle = await loadSite(decodeURIComponent(host), lang !== '_' ? lang : undefined);
+  if (!bundle) return {};
+  const page = findPageForViewKey(viewKeyFromHref(slug), buildLegalPages(bundle.pages || []));
+  return page?.title ? { title: page.title } : {};
 }
 
 /**

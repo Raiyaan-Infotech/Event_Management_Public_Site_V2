@@ -98,6 +98,7 @@ function PricingSectionBase({ plans, theme, matrixFeatures = [] }: { plans: Pric
               <button
                 type="button"
                 onClick={() => setBilling('monthly')}
+                aria-pressed={billing === 'monthly'}
                 className="rounded-full px-4 py-1.5 text-[13px] font-bold transition-colors"
                 style={
                   billing === 'monthly'
@@ -110,6 +111,7 @@ function PricingSectionBase({ plans, theme, matrixFeatures = [] }: { plans: Pric
               <button
                 type="button"
                 onClick={() => setBilling('yearly')}
+                aria-pressed={billing === 'yearly'}
                 className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-bold text-white transition-colors"
                 style={billing === 'yearly' ? { backgroundColor: theme.primaryButton } : { color: theme.secondaryText, backgroundColor: 'transparent' }}
               >
@@ -345,7 +347,7 @@ export function PlanFeaturesComparisonSection({ theme, matrixFeatures: rawMatrix
             {t('pricing.matrix_subtitle', 'Everything you need to create, manage and share amazing events.')}
           </p>
           <a
-            href="#contact"
+            href="/features"
             className="inline-flex h-9 items-center justify-center rounded-xl px-4 text-[12px] font-bold text-white shadow-xs transition hover:opacity-90 active:scale-95"
             style={{ backgroundColor: theme.primaryButton }}
           >

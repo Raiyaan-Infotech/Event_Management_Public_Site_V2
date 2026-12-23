@@ -211,9 +211,9 @@ export function HighlightsSection({ pageSlug = 'home', instance = 1, data, theme
                                     >
                                         <IconComp className="h-5 w-5" />
                                     </div>
-                                    <h4 className="text-[13px] font-bold leading-snug text-slate-900" style={titleStyle}>
+                                    <h3 className="text-[13px] font-bold leading-snug text-slate-900" style={titleStyle}>
                                         {item.title}
-                                    </h4>
+                                    </h3>
                                     <p className="line-clamp-2 text-[11px] font-medium leading-snug text-slate-500" style={descriptionStyle}>
                                         {item.description}
                                     </p>
@@ -248,12 +248,12 @@ export function HighlightsSection({ pageSlug = 'home', instance = 1, data, theme
                                             <IconComp className="h-5 w-5" />
                                         </div>
                                         <div className="flex flex-col min-w-0">
-                                            <h4
+                                            <h3
                                                 className="text-[14px] font-extrabold tracking-tight text-white leading-snug"
                                                 style={titleStyle}
                                             >
                                                 {item.title}
-                                            </h4>
+                                            </h3>
                                             <p
                                                 className="text-[11px] font-medium text-white/80 leading-snug mt-0.5"
                                                 style={descriptionStyle}
@@ -284,12 +284,12 @@ export function HighlightsSection({ pageSlug = 'home', instance = 1, data, theme
                                             <IconComp className="h-5 w-5 md:h-6 md:w-6" />
                                         </div>
                                         <div className="flex flex-col text-left min-w-0">
-                                            <h4
+                                            <h3
                                                 className="text-[13px] font-bold tracking-tight text-slate-900 leading-snug truncate"
                                                 style={titleStyle}
                                             >
                                                 {item.title}
-                                            </h4>
+                                            </h3>
                                             <p
                                                 className="text-[11px] font-medium text-slate-500 leading-snug mt-0.5 line-clamp-2"
                                                 style={descriptionStyle}

@@ -237,7 +237,7 @@ export function SignupSection({
 }: SignupSectionProps) {
     const { t } = useWebsiteLanguage();
     const primary = theme.primaryButton;
-    const company = companyName || 'Event Invit';
+    const company = companyName || 'EventInvit';
     const tint = tintOf(primary);
 
     const [showPassword, setShowPassword] = React.useState(false);
@@ -370,7 +370,7 @@ export function SignupSection({
     const inert = (event: React.MouseEvent) => event.preventDefault();
 
     const inputClass =
-        'h-11 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-10 text-[13.5px] outline-none transition placeholder:text-slate-400 focus:border-slate-300 focus:ring-2';
+        'h-11 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-10 text-[16px] sm:text-[13.5px] outline-none transition placeholder:text-slate-400 focus:border-slate-300 focus:ring-2';
 
     return (
         // Same page container as every other section, so the screen lines up
@@ -491,6 +491,7 @@ export function SignupSection({
                                         <input
                                             id="signup-email"
                                             type="email"
+                                            spellCheck={false}
                                             autoComplete="email"
                                             value={email}
                                             onChange={(event) => setEmail(event.target.value)}

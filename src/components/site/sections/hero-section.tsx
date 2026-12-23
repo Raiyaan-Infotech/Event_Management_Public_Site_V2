@@ -40,7 +40,7 @@ function HeroSectionBase({ hero, theme, onNavigate }: { hero: HeroData; theme: T
   return (
     <section id="home" className="relative isolate flex overflow-hidden" style={{ minHeight: getHeroMinHeight(hero.height) }}>
       {hero.imageUrl ? (
-        <img src={hero.imageUrl} alt="Hero" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <img src={hero.imageUrl} alt="" fetchPriority="high" decoding="async" className="absolute inset-0 -z-20 h-full w-full object-cover" />
       ) : (
         <div className="absolute inset-0 -z-20 bg-[linear-gradient(135deg,#170b13,#3a1830_45%,#130d0c)]" />
       )}

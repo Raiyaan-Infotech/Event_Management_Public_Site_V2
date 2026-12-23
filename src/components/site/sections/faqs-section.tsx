@@ -69,10 +69,20 @@ function FaqsSectionBase({ faqs, theme }: { faqs: FaqItem[]; theme: ThemeColors 
               >
                 <div className="flex-1 space-y-2">
                   <h3 className="text-[15px] font-bold leading-snug text-slate-900" style={{ color: theme.primaryText }}>
-                    {faq.question}
+                    {/* The whole card stays clickable; this button is what
+                        keyboard and screen-reader users reach. Its click
+                        bubbles to the card, so it toggles exactly once. */}
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={`faq-answer-${faq.id}`}
+                      className="w-full text-left rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-4"
+                    >
+                      {faq.question}
+                    </button>
                   </h3>
                   {isOpen && cleanAns && (
-                    <p className="text-[13px] font-medium leading-relaxed text-slate-500 transition-all duration-200 pt-1 border-t border-slate-100">
+                    <p id={`faq-answer-${faq.id}`} className="text-[13px] font-medium leading-relaxed text-slate-500 transition-all duration-200 pt-1 border-t border-slate-100">
                       {cleanAns}
                     </p>
                   )}
@@ -84,7 +94,7 @@ function FaqsSectionBase({ faqs, theme }: { faqs: FaqItem[]; theme: ThemeColors 
                     backgroundColor: `${primaryBtnColor}18`,
                     color: primaryBtnColor,
                   }}
-                  aria-label="Toggle answer"
+                  aria-hidden="true"
                 >
                   {isOpen ? (
                     <Minus className="h-4 w-4 stroke-[2.5]" />

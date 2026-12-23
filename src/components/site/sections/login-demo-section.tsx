@@ -25,6 +25,7 @@ import {
     Calendar,
     MessageSquare,
 } from 'lucide-react';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
 interface SectionProps {
@@ -88,18 +89,21 @@ export function LoginDemoSection({ theme, companyName }: SectionProps) {
                                 {t('login_demo.ready_title', 'Ready to Create Your Event App?')}
                             </h3>
                             <p className="text-xs sm:text-sm text-muted-foreground">
-                                {t('login_demo.ready_subtitle', 'Join thousands of happy customers who trust {companyName} for their special moments.', { companyName: companyName || 'Event Invit' })}
+                                {t('login_demo.ready_subtitle', 'Join thousands of happy customers who trust {companyName} for their special moments.', { companyName: companyName || 'EventInvit' })}
                             </p>
                         </div>
                     </div>
 
                     <div className="flex items-center gap-3 shrink-0 w-full md:w-auto justify-end">
                         <Button
+                            asChild
                             size="lg"
                             className="font-bold text-white shadow-md px-6 py-2.5 rounded-xl transition-all hover:opacity-95"
                             style={{ backgroundColor: primaryBtn }}
                         >
-                            {t('login_demo.get_started_free', 'Get Started Free')}
+                            <Link href="/signup">
+                                {t('login_demo.get_started_free', 'Get Started Free')}
+                            </Link>
                         </Button>
                         <Button
                             size="lg"
@@ -208,7 +212,7 @@ export function FeaturesFirstHighlightSection({ theme, companyName }: SectionPro
                                 as a trailing aside to the feature list, and a
                                 seventh chip made it look like another feature. */}
                             <p className="text-xs font-semibold text-muted-foreground">
-                                {t('login_demo.and_feature_plans', '... and Feature Plans')}
+                                {t('login_demo.and_feature_plans', '… and Feature Plans')}
                             </p>
                         </div>
 
@@ -234,26 +238,29 @@ export function FeaturesFirstHighlightSection({ theme, companyName }: SectionPro
                                             {t('login_demo.ready_app_title', 'Ready to Create Your Amazing Event App?')}
                                         </h4>
                                         <p className="text-xs text-muted-foreground leading-relaxed">
-                                            {t('login_demo.ready_subtitle', 'Join thousands of happy customers who trust {companyName} for their special moments.', { companyName: companyName || 'Event Invit' })}
+                                            {t('login_demo.ready_subtitle', 'Join thousands of happy customers who trust {companyName} for their special moments.', { companyName: companyName || 'EventInvit' })}
                                         </p>
                                     </div>
                                 </div>
 
                                 <div className="w-full space-y-2.5 pt-1 text-center">
                                     <Button
+                                        asChild
                                         size="lg"
                                         className="w-full font-bold text-white shadow-md py-2.5 rounded-xl gap-2 transition-all hover:opacity-95"
                                         style={{ backgroundColor: primaryBtn }}
                                     >
-                                        {t('login_demo.get_started_free', 'Get Started Free')} <ArrowRight className="h-4 w-4" />
+                                        <Link href="/signup">
+                                            {t('login_demo.get_started_free', 'Get Started Free')} <ArrowRight className="h-4 w-4" />
+                                        </Link>
                                     </Button>
-                                    <button
-                                        type="button"
+                                    <Link
+                                        href="/pricing"
                                         className="text-xs font-bold hover:underline inline-block mx-auto pt-1 cursor-pointer"
                                         style={{ color: primaryBtn }}
                                     >
                                         {t('login_demo.view_pricing_plans', 'View Pricing Plans')}
-                                    </button>
+                                    </Link>
                                 </div>
                             </div>
                         </div>
@@ -295,11 +302,14 @@ export function SignInDemoSection({ theme }: SectionProps) {
 
                     <div className="flex flex-wrap items-center gap-3.5 shrink-0 z-10 w-full md:w-auto justify-end">
                         <Button
+                            asChild
                             size="lg"
                             className="font-bold text-white shadow-lg px-7 py-3 rounded-xl transition-all hover:scale-[1.02] active:scale-95 border-0"
                             style={{ backgroundColor: primaryBtn }}
                         >
-                            {t('login_demo.create_app_now', 'Create Your App Now')}
+                            <Link href="/signup">
+                                {t('login_demo.create_app_now', 'Create Your App Now')}
+                            </Link>
                         </Button>
                         <Button
                             size="lg"
@@ -340,14 +350,14 @@ export function ContactSignupDemoSection({ theme, companyName }: SectionProps) {
                                     {t('login_demo.still_questions_subtitle', 'We are here to help you choose the best plan for your needs.')}
                                 </p>
                             </div>
-                            <button
-                                type="button"
+                            <Link
+                                href="/contact"
                                 className="inline-flex items-center gap-1 text-xs font-bold hover:underline transition-colors cursor-pointer pt-0.5"
                                 style={{ color: primaryBtn }}
                             >
                                 <span>{t('login_demo.contact_support', 'Contact Support')}</span>
-                                <ArrowRight className="h-3.5 w-3.5" />
-                            </button>
+                                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </Link>
                         </div>
 
                         {/* Customer Support Agent Photo / Image */}
@@ -373,7 +383,7 @@ export function ContactSignupDemoSection({ theme, companyName }: SectionProps) {
                                     {t('login_demo.ready_event_title', 'Ready to Create Your Amazing Event?')}
                                 </h3>
                                 <p className="text-[11px] sm:text-xs text-slate-600 font-medium leading-normal max-w-sm">
-                                    {t('login_demo.ready_subtitle', 'Join thousands of happy customers who trust {companyName} for their special moments.', { companyName: companyName || 'Event Invit' })}
+                                    {t('login_demo.ready_subtitle', 'Join thousands of happy customers who trust {companyName} for their special moments.', { companyName: companyName || 'EventInvit' })}
                                 </p>
                             </div>
 
@@ -383,11 +393,14 @@ export function ContactSignupDemoSection({ theme, companyName }: SectionProps) {
                                 for attention instead of receding behind it. */}
                             <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
                                 <Button
+                                    asChild
                                     size="sm"
                                     className="font-bold text-white shadow-md px-4 py-2 rounded-lg transition-all hover:opacity-95 text-xs border-0"
                                     style={{ backgroundColor: primaryBtn }}
                                 >
-                                    {t('login_demo.get_started_free', 'Get Started Free')}
+                                    <Link href="/signup">
+                                        {t('login_demo.get_started_free', 'Get Started Free')}
+                                    </Link>
                                 </Button>
                                 <Button
                                     size="sm"
@@ -451,18 +464,21 @@ export function SignupDemoSection({ theme, companyName }: SectionProps) {
                                 {t('login_demo.ready_title', 'Ready to Create Your Event App?')}
                             </h3>
                             <p className="text-xs sm:text-sm text-muted-foreground">
-                                {t('login_demo.ready_subtitle', 'Join thousands of happy customers who trust {companyName} for their special moments.', { companyName: companyName || 'Event Invit' })}
+                                {t('login_demo.ready_subtitle', 'Join thousands of happy customers who trust {companyName} for their special moments.', { companyName: companyName || 'EventInvit' })}
                             </p>
                         </div>
                     </div>
 
                     <div className="flex items-center gap-3 shrink-0 w-full md:w-auto justify-end">
                         <Button
+                            asChild
                             size="lg"
                             className="font-bold text-white shadow-md px-6 py-2.5 rounded-xl transition-all hover:opacity-95"
                             style={{ backgroundColor: primaryBtn }}
                         >
-                            {t('login_demo.get_started_free', 'Get Started Free')}
+                            <Link href="/signup">
+                                {t('login_demo.get_started_free', 'Get Started Free')}
+                            </Link>
                         </Button>
                         <Button
                             size="lg"
@@ -624,13 +640,13 @@ export function TemplateDemoSection({ theme, companyName }: SectionProps) {
                             >
                                 {t('login_demo.create_custom_template', 'Create Custom Template')}
                             </Button>
-                            <button
-                                type="button"
+                            <Link
+                                href="/how-it-works"
                                 className="inline-flex items-center justify-center gap-2 text-xs font-bold text-slate-800 hover:text-primary transition-colors cursor-pointer py-1.5 px-3 rounded-lg hover:bg-slate-100/60"
                             >
-                                <PlayCircle className="h-4 w-4 shrink-0" style={{ color: primaryBtn }} />
+                                <PlayCircle className="h-4 w-4 shrink-0" style={{ color: primaryBtn }} aria-hidden="true" />
                                 <span>{t('login_demo.view_how_it_works', 'View How It Works')}</span>
-                            </button>
+                            </Link>
                         </div>
                     </div>
                 </div>
@@ -639,27 +655,28 @@ export function TemplateDemoSection({ theme, companyName }: SectionProps) {
     );
 }
 
+const DEFAULT_LOGIN_DEMO_VARIANT: Record<string, string> = {
+    home: 'variant_1',
+    features: 'variant_2',
+    template: 'variant_7',
+    templates: 'variant_7',
+    pricing: 'variant_3',
+    'how-it-works': 'variant_4',
+    contact: 'variant_5',
+};
+
 // Dynamic Login & Demo Component that respects the user's selected variant per page
 export function DynamicLoginDemoSection({ pageSlug = 'home', theme, companyName }: { pageSlug?: string; theme?: any; companyName?: string }) {
-    const [variant, setVariant] = React.useState<string>('');
+    // The page's default banner is chosen during render, so the server HTML
+    // already holds the right one. It used to start empty (= variant 1) and
+    // swap after hydration, which made the page jump on every non-home page.
+    const defaultVariant = DEFAULT_LOGIN_DEMO_VARIANT[pageSlug] || 'variant_1';
+    const [variant, setVariant] = React.useState<string>(defaultVariant);
 
     React.useEffect(() => {
         const saved = typeof window !== 'undefined' ? localStorage.getItem(`login_demo_variant_${pageSlug}`) : null;
-        if (saved) {
-            setVariant(saved);
-        } else {
-            const defaultMap: Record<string, string> = {
-                home: 'variant_1',
-                features: 'variant_2',
-                template: 'variant_7',
-                templates: 'variant_7',
-                pricing: 'variant_3',
-                'how-it-works': 'variant_4',
-                contact: 'variant_5',
-            };
-            setVariant(defaultMap[pageSlug] || 'variant_1');
-        }
-    }, [pageSlug]);
+        setVariant(saved || defaultVariant);
+    }, [pageSlug, defaultVariant]);
 
     if (variant === 'variant_1') return <LoginDemoSection theme={theme} companyName={companyName} />;
     if (variant === 'variant_2') return <FeaturesFirstHighlightSection theme={theme} companyName={companyName} />;

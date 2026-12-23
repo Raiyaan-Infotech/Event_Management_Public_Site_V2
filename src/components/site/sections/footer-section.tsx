@@ -59,7 +59,7 @@ function FooterSectionBase({ footer, socialLinks, theme, onNavigate }: { footer:
         <div className="space-y-4">
           <div className="flex items-center gap-2.5">
             {footer.logoUrl ? (
-              <img src={footer.logoUrl} alt={footer.companyName} className="h-9 max-w-[140px] object-contain" />
+              <img src={footer.logoUrl} alt="" height={36} loading="lazy" decoding="async" className="h-9 w-auto max-w-[140px] object-contain" />
             ) : (
               <span className="flex h-9 w-9 items-center justify-center rounded-xl text-[13px] font-black text-white shadow-xs" style={{ backgroundColor: theme.primaryButton || '#ec4899' }}>
                 {footer.companyName.split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase()}
@@ -74,8 +74,8 @@ function FooterSectionBase({ footer, socialLinks, theme, onNavigate }: { footer:
           {(footer.address || footer.mobile || footer.email) && (
             <div className="space-y-1 text-[12px] font-medium text-slate-600">
               {footer.address ? <p>{footer.address}</p> : null}
-              {footer.mobile ? <p>{footer.mobile}</p> : null}
-              {footer.email ? <p>{footer.email}</p> : null}
+              {footer.mobile ? <p><a href={`tel:${footer.mobile.replace(/[^\d+]/g, '')}`} className="hover:underline">{footer.mobile}</a></p> : null}
+              {footer.email ? <p><a href={`mailto:${footer.email}`} className="break-words hover:underline">{footer.email}</a></p> : null}
             </div>
           )}
 
@@ -93,7 +93,7 @@ function FooterSectionBase({ footer, socialLinks, theme, onNavigate }: { footer:
                     rel="noopener noreferrer"
                     className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200 hover:text-slate-900 hover:scale-105"
                   >
-                    <Icon ssr icon={iconKey} className="h-3.5 w-3.5" />
+                    <Icon ssr icon={iconKey} className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 );
               })}
@@ -104,7 +104,7 @@ function FooterSectionBase({ footer, socialLinks, theme, onNavigate }: { footer:
         {/* Dynamic Quick Links Column 1 */}
         {quickLinks.length > 0 ? (
           <div>
-            <h3 className="text-[13px] font-bold uppercase tracking-wider text-slate-900">{footer.topListHeading || t('footer.quick_links', 'Quick Links')}</h3>
+            <h2 className="text-[13px] font-bold uppercase tracking-wider text-slate-900">{footer.topListHeading || t('footer.quick_links', 'Quick Links')}</h2>
             <ul className="mt-4 space-y-2.5 text-[12.5px] font-medium text-slate-600">
               {quickLinks.map((link, index) => (
                 <li key={`${index}-${link.label}-${link.href}`}>
@@ -126,7 +126,7 @@ function FooterSectionBase({ footer, socialLinks, theme, onNavigate }: { footer:
         {/* Dynamic Quick Links Column 2 (Near Column 1) */}
         {hasLinks2 ? (
           <div>
-            <h3 className="text-[13px] font-bold uppercase tracking-wider text-slate-900">{(footer as any).topListHeading2 || t('footer.company', 'Company')}</h3>
+            <h2 className="text-[13px] font-bold uppercase tracking-wider text-slate-900">{(footer as any).topListHeading2 || t('footer.company', 'Company')}</h2>
             <ul className="mt-4 space-y-2.5 text-[12.5px] font-medium text-slate-600">
               {quickLinks2.map((link: any, index: number) => (
                 <li key={`${index}-${link.label}-${link.href}`}>
@@ -148,7 +148,7 @@ function FooterSectionBase({ footer, socialLinks, theme, onNavigate }: { footer:
         {/* Newsletter Column */}
         {footer.showNewsletter ? (
           <div>
-            <h3 className="text-[13px] font-bold uppercase tracking-wider text-slate-900">{t('footer.newsletter', 'Newsletter')}</h3>
+            <h2 className="text-[13px] font-bold uppercase tracking-wider text-slate-900">{t('footer.newsletter', 'Newsletter')}</h2>
             <p className="mt-3 text-[12.5px] font-medium leading-relaxed text-slate-500">
               {t('footer.newsletter_subtitle', 'Subscribe to get updates and offers')}
             </p>
@@ -161,11 +161,15 @@ function FooterSectionBase({ footer, socialLinks, theme, onNavigate }: { footer:
                   overflows the row and forces the button to shrink. */}
               <input
                 type="email"
+                name="email"
+                autoComplete="email"
+                spellCheck={false}
+                aria-label={t('footer.email_placeholder', 'Enter your email')}
                 value={newsletterEmail}
                 onChange={(e) => setNewsletterEmail(e.target.value)}
                 placeholder={t('footer.email_placeholder', 'Enter your email')}
                 disabled={submitting}
-                className="h-10 min-w-0 flex-1 rounded-l-xl border border-r-0 border-slate-200 bg-white px-3.5 text-[12.5px] text-slate-800 outline-none placeholder:text-slate-400 disabled:opacity-70"
+                className="h-10 min-w-0 flex-1 rounded-l-xl border border-r-0 border-slate-200 bg-white px-3.5 text-[16px] text-slate-800 outline-none placeholder:text-slate-400 focus-visible:border-slate-400 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-300 disabled:opacity-70 sm:text-[12.5px]"
               />
               <button
                 type="submit"
@@ -174,7 +178,7 @@ function FooterSectionBase({ footer, socialLinks, theme, onNavigate }: { footer:
                 className="flex h-10 w-11 shrink-0 items-center justify-center rounded-r-xl font-bold text-white transition hover:opacity-90 active:scale-95 disabled:opacity-70"
                 style={{ backgroundColor: theme.primaryButton || '#ec4899' }}
               >
-                <Send className="h-4 w-4" />
+                <Send className="h-4 w-4" aria-hidden="true" />
               </button>
             </form>
           </div>
@@ -186,7 +190,7 @@ function FooterSectionBase({ footer, socialLinks, theme, onNavigate }: { footer:
         <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-2 px-4 py-4 text-[12px] font-medium text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>{footer.copyright || `© ${new Date().getFullYear()} ${footer.companyName}. ${t('footer.all_rights_reserved', 'All Rights Reserved.')}`}</p>
           <p className="flex items-center gap-1">
-            {t('footer.made_with', 'Made with')} <span className="text-rose-500">❤️</span> {t('footer.for_moments', 'for your special moments')}
+            {t('footer.made_with', 'Made with')} <span className="text-rose-500" aria-hidden="true">❤️</span> {t('footer.for_moments', 'for your special moments')}
           </p>
         </div>
       </div>

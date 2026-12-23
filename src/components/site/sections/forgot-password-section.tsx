@@ -130,7 +130,7 @@ export function ForgotPasswordSection({
     };
 
     const inputClass =
-        'h-11 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-10 text-[13.5px] outline-none transition placeholder:text-slate-400 focus:border-slate-300 focus:ring-2';
+        'h-11 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-10 text-[16px] sm:text-[13.5px] outline-none transition placeholder:text-slate-400 focus:border-slate-300 focus:ring-2';
     const inputStyle = { color: theme.primaryText, ['--tw-ring-color' as string]: tint(30) };
     const label = (htmlFor: string, text: string) => (
         <label htmlFor={htmlFor} className="mb-1.5 block text-[12.5px] font-bold" style={{ color: theme.primaryText }}>
@@ -192,6 +192,7 @@ export function ForgotPasswordSection({
                                         <input
                                             id="forgot-email"
                                             type="email"
+                                            spellCheck={false}
                                             autoComplete="email"
                                             value={email}
                                             onChange={(e) => { setEmail(e.target.value); setError(''); }}

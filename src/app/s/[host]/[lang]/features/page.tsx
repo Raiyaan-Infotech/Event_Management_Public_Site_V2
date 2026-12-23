@@ -1,4 +1,4 @@
-import { renderPage, type SiteRouteProps } from '@/app/_render';
+import { pageMetadata, renderPage, type SiteRouteProps } from '@/app/_render';
 
 // Next parses this statically, so it must be a literal — an imported constant
 // or env lookup is rejected at build time. Seconds the rendered HTML is served
@@ -13,6 +13,10 @@ export const revalidate = 60;
 export const dynamicParams = true;
 export async function generateStaticParams() {
   return [];
+}
+
+export function generateMetadata({ params }: SiteRouteProps) {
+  return pageMetadata(params, 'header.features', 'Features');
 }
 
 export default async function Page({ params }: SiteRouteProps) {

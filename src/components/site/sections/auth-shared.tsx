@@ -136,7 +136,7 @@ export function MobileNumberField({
                     // Digits only: a phone field that accepts letters just fails later.
                     onChange={(event) => onChange(event.target.value.replace(/\D/g, '').slice(0, 15))}
                     placeholder={placeholder}
-                    className="h-11 min-w-0 flex-1 bg-white px-3 text-[13.5px] text-slate-900 outline-none placeholder:text-slate-400"
+                    className="h-11 min-w-0 flex-1 bg-white px-3 text-[16px] sm:text-[13.5px] text-slate-900 outline-none placeholder:text-slate-400"
                 />
             </div>
         </div>

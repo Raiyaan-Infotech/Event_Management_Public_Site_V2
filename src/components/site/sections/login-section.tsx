@@ -349,7 +349,7 @@ export function LoginSection({
 }: LoginSectionProps) {
     const { t } = useWebsiteLanguage();
     const primary = theme.primaryButton;
-    const company = companyName || 'Event Invit';
+    const company = companyName || 'EventInvit';
     const tint = tintOf(primary);
 
     const [showPassword, setShowPassword] = React.useState(false);
@@ -579,7 +579,7 @@ export function LoginSection({
     };
 
     const inputClass =
-        'h-11 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-10 text-[13.5px] outline-none transition placeholder:text-slate-400 focus:border-slate-300 focus:ring-2';
+        'h-11 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-10 text-[16px] sm:text-[13.5px] outline-none transition placeholder:text-slate-400 focus:border-slate-300 focus:ring-2';
 
     return (
         // Same page container as every other section (max-w-[1280px] + the
@@ -826,6 +826,7 @@ export function LoginSection({
                                         <input
                                             id="login-email"
                                             type="email"
+                                            spellCheck={false}
                                             autoComplete="email"
                                             value={email}
                                             onChange={(event) => setEmail(event.target.value)}

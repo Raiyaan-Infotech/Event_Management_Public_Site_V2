@@ -1,5 +1,7 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { loadSite } from '@/lib/site';
+import { getWebsiteBuilderTranslation } from '@/locales/website-builder';
 import { SiteRoot } from '@/components/site/site-root';
 import { collectIconNames, loadIconData } from '@/lib/site-icons';
 
@@ -52,3 +54,21 @@ export type SiteRouteProps = {
   params: Promise<{ host: string; lang: string }>;
 };
 
+/**
+ * Per-page <title>. The layout's template turns it into "Pricing · Company".
+ * Uses the same bundle fetch as the page (fetch cache), so no extra request,
+ * and reads params only — the route stays cacheable.
+ */
+export async function pageMetadata(
+  params: SiteRouteProps['params'],
+  key: string,
+  fallback: string
+): Promise<Metadata> {
+  const { host, lang } = await params;
+  const bundle = await loadSite(decodeURIComponent(host), lang && lang !== '_' ? lang : undefined);
+  if (!bundle) return {};
+  const code = String(
+    bundle.translations?.language?.code || bundle.languages.find((l) => l.is_default)?.code || 'en'
+  ).toLowerCase();
+  return { title: getWebsiteBuilderTranslation(code, key, fallback) };
+}

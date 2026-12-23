@@ -74,12 +74,15 @@ function ContactSectionBase({ contact, theme }: { contact: ContactData; theme: T
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <div>
-                <label className="mb-1.5 block text-[12px] font-bold text-slate-700">{t('contact.full_name', 'Full Name')}</label>
+                <label htmlFor="contact-name" className="mb-1.5 block text-[12px] font-bold text-slate-700">{t('contact.full_name', 'Full Name')}</label>
                 <input
+                  id="contact-name"
+                  name="name"
+                  autoComplete="name"
                   value={formData.name}
                   onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
                   placeholder={t('contact.full_name_placeholder', 'Enter your full name')}
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-[13px] text-slate-800 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-900/5"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-[16px] text-slate-800 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-300 sm:text-[13px]"
                   required
                 />
               </div>
@@ -87,34 +90,45 @@ function ContactSectionBase({ contact, theme }: { contact: ContactData; theme: T
               {/* One field per row. Email and phone shared a 2-column grid,
                   which read as a broken row rather than two fields. */}
               <div>
-                <label className="mb-1.5 block text-[12px] font-bold text-slate-700">{t('contact.email_address', 'Email Address')}</label>
+                <label htmlFor="contact-email" className="mb-1.5 block text-[12px] font-bold text-slate-700">{t('contact.email_address', 'Email Address')}</label>
                 <input
+                  id="contact-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
+                  spellCheck={false}
                   value={formData.email}
                   onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))}
                   placeholder={t('contact.email_placeholder', 'Enter your email address')}
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-[13px] text-slate-800 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-900/5"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-[16px] text-slate-800 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-300 sm:text-[13px]"
                   required
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[12px] font-bold text-slate-700">{t('contact.phone_number', 'Phone Number')}</label>
+                <label htmlFor="contact-phone" className="mb-1.5 block text-[12px] font-bold text-slate-700">{t('contact.phone_number', 'Phone Number')}</label>
                 <input
+                  id="contact-phone"
+                  name="phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
                   value={formData.phone}
                   onChange={(e) => setFormData((p) => ({ ...p, phone: e.target.value }))}
                   placeholder={t('contact.phone_placeholder', 'Enter your phone number')}
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-[13px] text-slate-800 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-900/5"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-[16px] text-slate-800 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-300 sm:text-[13px]"
                 />
               </div>
 
               {contact.categories && contact.categories.length ? (
                 <div>
-                  <label className="mb-1.5 block text-[12px] font-bold text-slate-700">{t('contact.subject', 'Subject')}</label>
+                  <label htmlFor="contact-subject" className="mb-1.5 block text-[12px] font-bold text-slate-700">{t('contact.subject', 'Subject')}</label>
                   <select
+                    id="contact-subject"
+                    name="subject"
                     value={formData.category}
                     onChange={(e) => setFormData((p) => ({ ...p, category: e.target.value }))}
-                    className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-[13px] text-slate-800 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-900/5"
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-[16px] text-slate-800 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-300 sm:text-[13px]"
                   >
                     <option value="">{t('contact.select_subject', 'Select a subject')}</option>
                     {contact.categories.map((cat) => (
@@ -125,13 +139,15 @@ function ContactSectionBase({ contact, theme }: { contact: ContactData; theme: T
               ) : null}
 
               <div>
-                <label className="mb-1.5 block text-[12px] font-bold text-slate-700">{t('contact.message', 'Message')}</label>
+                <label htmlFor="contact-message" className="mb-1.5 block text-[12px] font-bold text-slate-700">{t('contact.message', 'Message')}</label>
                 <textarea
+                  id="contact-message"
+                  name="message"
                   value={formData.message}
                   onChange={(e) => setFormData((p) => ({ ...p, message: e.target.value }))}
-                  placeholder={t('contact.message_placeholder', 'Type your message here...')}
+                  placeholder={t('contact.message_placeholder', 'Type your message here…')}
                   rows={4}
-                  className="w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-[13px] text-slate-800 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-900/5"
+                  className="w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-[16px] text-slate-800 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-300 sm:text-[13px]"
                   required
                 />
               </div>
@@ -142,8 +158,8 @@ function ContactSectionBase({ contact, theme }: { contact: ContactData; theme: T
                 className="flex h-11 w-full items-center justify-center gap-2 rounded-xl text-[13px] font-bold text-white shadow-xs transition hover:opacity-90 active:scale-95 disabled:opacity-70"
                 style={{ backgroundColor: theme.primaryButton }}
               >
-                {submitting ? 'Sending...' : t('contact.send_message', 'Send Message')}
-                {!submitting && <Send className="h-3.5 w-3.5" />}
+                {submitting ? 'Sending…' : t('contact.send_message', 'Send Message')}
+                {!submitting && <Send className="h-3.5 w-3.5" aria-hidden="true" />}
               </button>
             </form>
           </div>
@@ -171,7 +187,7 @@ function ContactSectionBase({ contact, theme }: { contact: ContactData; theme: T
                       </span>
                       <div className="min-w-0">
                         <p className="text-[13px] font-black" style={{ color: theme.primaryText }}>{t('contact.email_us', 'Email Us')}</p>
-                        <p className="mt-0.5 break-words text-[12.5px] font-medium text-slate-600">{contact.email}</p>
+                        <a href={`mailto:${contact.email}`} className="mt-0.5 block break-words text-[12.5px] font-medium text-slate-600 hover:underline">{contact.email}</a>
                       </div>
                     </div>
                   ) : null}
@@ -183,7 +199,7 @@ function ContactSectionBase({ contact, theme }: { contact: ContactData; theme: T
                       </span>
                       <div className="min-w-0">
                         <p className="text-[13px] font-black" style={{ color: theme.primaryText }}>{t('contact.call_us', 'Call Us')}</p>
-                        <p className="mt-0.5 break-words text-[12.5px] font-medium text-slate-600">{contact.mobile}</p>
+                        <a href={`tel:${String(contact.mobile).replace(/[^\d+]/g, '')}`} className="mt-0.5 block break-words text-[12.5px] font-medium text-slate-600 hover:underline">{contact.mobile}</a>
                       </div>
                     </div>
                   ) : null}
@@ -216,7 +232,7 @@ function ContactSectionBase({ contact, theme }: { contact: ContactData; theme: T
                           className="flex h-9 w-9 items-center justify-center rounded-full text-white transition hover:opacity-80"
                           style={{ backgroundColor: link.color || theme.primaryButton }}
                         >
-                          <Icon ssr icon={iconKey} className="h-4 w-4" />
+                          <Icon ssr icon={iconKey} className="h-4 w-4" aria-hidden="true" />
                         </a>
                       );
                     })}
