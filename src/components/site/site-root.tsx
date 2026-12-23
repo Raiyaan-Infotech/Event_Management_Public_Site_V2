@@ -379,7 +379,7 @@ function extractList(raw: unknown): AnyRecord[] {
       <>
         <PageHeroSection pageSlug="contact" heroRaw={heroFor("contact")} theme={theme} onNavigate={handleNavigate} />
         <HighlightsSection pageSlug="contact" instance={1} data={highlightsFor("contact", 1)} theme={theme} variant="filled" />
-        {contact ? <ContactSection contact={contact} theme={theme} /> : null}
+        {contact ? <ContactSection contact={contact} theme={theme} siteSlug={bundle.site?.slug} /> : null}
         <FaqsSection faqs={faqs} theme={theme} />
         <ChatSignupDemoSection theme={theme} />
       </>
@@ -388,7 +388,7 @@ function extractList(raw: unknown): AnyRecord[] {
       <>
         <PageHeroSection pageSlug="contact" heroRaw={heroFor("contact")} theme={theme} onNavigate={handleNavigate} />
         <HighlightsSection pageSlug="contact" instance={1} data={highlightsFor("contact", 1)} theme={theme} variant="filled" />
-        {contact ? <ContactSection contact={contact} theme={theme} /> : null}
+        {contact ? <ContactSection contact={contact} theme={theme} siteSlug={bundle.site?.slug} /> : null}
         <FaqsSection faqs={faqs} theme={theme} />
         <ChatSignupDemoSection theme={theme} />
       </>

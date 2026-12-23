@@ -7,10 +7,14 @@ import { toast } from 'sonner';
 import type { ContactData, SocialLink, ThemeColors } from './preview-shared';
 
 import { useWebsiteLanguage } from '../website-language-provider';
+import { sendContactMessage } from '@/lib/contact-api';
 
-function ContactSectionBase({ contact, theme }: { contact: ContactData; theme: ThemeColors }) {
+const EMPTY_FORM = { name: '', email: '', phone: '', category: '', message: '', website: '' };
+
+function ContactSectionBase({ contact, theme, siteSlug }: { contact: ContactData; theme: ThemeColors; siteSlug?: string }) {
   const { t } = useWebsiteLanguage();
-  const [formData, setFormData] = React.useState({ name: '', email: '', phone: '', category: '', message: '' });
+  const [formData, setFormData] = React.useState(EMPTY_FORM);
+  const [error, setError] = React.useState('');
   const [submitting, setSubmitting] = React.useState(false);
   const [, setIconsLoaded] = React.useState(false);
 
@@ -25,15 +29,23 @@ function ContactSectionBase({ contact, theme }: { contact: ContactData; theme: T
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) {
-      toast.error('Please fill all required fields.');
+    if (submitting) return;
+    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
+      setError(t('contact.fill_required', 'Please fill all required fields.'));
       return;
     }
+    setError('');
     setSubmitting(true);
-    await new Promise((r) => setTimeout(r, 800));
+    const { category, ...fields } = formData;
+    const result = await sendContactMessage({ ...fields, category_id: category || null }, siteSlug);
     setSubmitting(false);
-    setFormData({ name: '', email: '', phone: '', category: '', message: '' });
-    toast.success('Message sent successfully!');
+    // On an error the text stays in the form, so nothing has to be typed again.
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    setFormData(EMPTY_FORM);
+    toast.success(t('contact.sent', 'Message sent successfully!'));
   };
 
   const mapAddress = encodeURIComponent(contact.address || 'New York, USA');
@@ -78,6 +90,7 @@ function ContactSectionBase({ contact, theme }: { contact: ContactData; theme: T
                 <input
                   id="contact-name"
                   name="name"
+                  maxLength={150}
                   autoComplete="name"
                   value={formData.name}
                   onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
@@ -94,6 +107,7 @@ function ContactSectionBase({ contact, theme }: { contact: ContactData; theme: T
                 <input
                   id="contact-email"
                   name="email"
+                  maxLength={190}
                   type="email"
                   autoComplete="email"
                   spellCheck={false}
@@ -110,6 +124,7 @@ function ContactSectionBase({ contact, theme }: { contact: ContactData; theme: T
                 <input
                   id="contact-phone"
                   name="phone"
+                  maxLength={25}
                   type="tel"
                   inputMode="tel"
                   autoComplete="tel"
@@ -143,6 +158,7 @@ function ContactSectionBase({ contact, theme }: { contact: ContactData; theme: T
                 <textarea
                   id="contact-message"
                   name="message"
+                  maxLength={5000}
                   value={formData.message}
                   onChange={(e) => setFormData((p) => ({ ...p, message: e.target.value }))}
                   placeholder={t('contact.message_placeholder', 'Type your message here…')}
@@ -151,6 +167,24 @@ function ContactSectionBase({ contact, theme }: { contact: ContactData; theme: T
                   required
                 />
               </div>
+
+              {/* Bot trap: hidden from people and screen readers; programs fill it in. */}
+              <div className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+                <label htmlFor="contact-website">Website</label>
+                <input
+                  id="contact-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={formData.website}
+                  onChange={(e) => setFormData((p) => ({ ...p, website: e.target.value }))}
+                />
+              </div>
+
+              {error ? (
+                <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-medium text-red-700">{error}</p>
+              ) : null}
 
               <button
                 type="submit"
