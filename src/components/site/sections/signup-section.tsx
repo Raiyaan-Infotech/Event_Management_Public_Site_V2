@@ -46,6 +46,7 @@ import {
     SUCCESS_COLOR,
     type AuthProvider,
 } from './auth-shared';
+import { TwoFactorStep } from './two-factor-step';
 import { useWebsiteLanguage } from '../website-language-provider';
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -262,7 +263,7 @@ export function SignupSection({
 
     // Shows the result of a provider round trip, which comes back in the URL,
     // and hands back a token when the account still needs a phone number.
-    const { mobileToken, clearMobileToken } = useSocialAuthResult();
+    const { mobileToken, clearMobileToken, challengeToken, finishTwoFactor, cancelTwoFactor } = useSocialAuthResult();
 
     // Submission state. Errors stay inline next to the form, where the offending
     // field is; success is a toast, because the component navigates to /login on
@@ -685,6 +686,14 @@ export function SignupSection({
 
             {/* Only after a provider sign-in, and only when the account has no
                 number yet — a provider never tells us one. */}
+            {/* Google, for an account that has two-step sign-in. */}
+            {challengeToken && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-4">
+                    <div role="dialog" aria-modal="true" aria-label="Two-step verification" className="max-h-full w-full min-w-0 max-w-[420px] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+                        <TwoFactorStep theme={theme} challengeToken={challengeToken} onBack={cancelTwoFactor} onDone={finishTwoFactor} />
+                    </div>
+                </div>
+            )}
             {mobileToken && (
                 <MobileVerifyDialog
                     token={mobileToken}

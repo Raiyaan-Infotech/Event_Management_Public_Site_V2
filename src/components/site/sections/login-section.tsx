@@ -35,9 +35,9 @@
 
 import * as React from 'react';
 import { toast } from 'sonner';
-import { loginWebsiteClient, verifyTwoFactorLogin, requestLoginOtp, verifyLoginOtp } from '@/lib/auth-api';
+import { loginWebsiteClient, requestLoginOtp, verifyLoginOtp } from '@/lib/auth-api';
 import {
-    Mail, Lock, Eye, EyeOff, Send, ShieldCheck, Star, Sparkles, Users, LineChart, ArrowLeft, KeyRound, Smartphone,
+    Mail, Lock, Eye, EyeOff, Send, ShieldCheck, Star, Sparkles, Users, LineChart, KeyRound, Smartphone,
 } from 'lucide-react';
 import type { ThemeColors } from './preview-shared';
 import {
@@ -52,6 +52,7 @@ import {
     resolveDestination,
     CLIENT_PORTAL_ENV,
 } from './auth-shared';
+import { TwoFactorStep } from './two-factor-step';
 import { useWebsiteLanguage } from '../website-language-provider';
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -247,95 +248,6 @@ function InvitationArtwork({ theme }: { theme: ThemeColors }) {
     );
 }
 
-// ── Two-factor challenge ─────────────────────────────────────────────────────
-
-/**
- * Step 2 of a 2FA-gated login — replaces the password form INSIDE the same
- * card, rather than navigating to a separate page. The password was already
- * checked; this is the second half of the one sign-in attempt, not a new one.
- *
- * ⚠ There is no "resend" and no alternate delivery here, unlike the mobile OTP
- * block on the password step. A TOTP code needs no sending — it is already
- * ticking over on the visitor's own phone — so a resend button would be
- * decoration with nothing behind it.
- */
-function TwoFactorStep({
-    theme, primary, tint, code, onCode, trustDevice, onTrustDevice, verifying, onSubmit, onBack,
-}: {
-    theme: ThemeColors;
-    primary: string;
-    tint: (percent: number) => string;
-    code: string;
-    onCode: (value: string) => void;
-    trustDevice: boolean;
-    onTrustDevice: (value: boolean) => void;
-    verifying: boolean;
-    onSubmit: (event: React.FormEvent) => void;
-    onBack: () => void;
-}) {
-    return (
-        <>
-            <button
-                type="button"
-                onClick={onBack}
-                className="mb-4 inline-flex items-center gap-1.5 text-[12px] font-semibold hover:underline"
-                style={{ color: theme.secondaryText }}
-            >
-                <ArrowLeft className="h-3.5 w-3.5" /> Back
-            </button>
-
-            <div className="flex flex-col items-center text-center">
-                <span
-                    className="mb-3 flex h-12 w-12 items-center justify-center rounded-full"
-                    style={{ backgroundColor: tint(14) }}
-                >
-                    <ShieldCheck className="h-6 w-6" style={{ color: primary }} />
-                </span>
-                <h2 className="break-words text-[21px] font-black tracking-tight" style={{ color: theme.primaryText }}>
-                    Enter your verification code
-                </h2>
-                <p className="mt-1.5 max-w-[320px] break-words text-[12.5px]" style={{ color: theme.secondaryText }}>
-                    Open your authenticator app and enter the 6-digit code, or use a backup code.
-                </p>
-            </div>
-
-            <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
-                <OtpInput primary={primary} value={code} onChange={onCode} />
-
-                <label className="mx-auto flex max-w-[320px] items-start gap-2.5 text-left">
-                    <input
-                        type="checkbox"
-                        checked={trustDevice}
-                        onChange={(event) => onTrustDevice(event.target.checked)}
-                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300"
-                        style={{ accentColor: primary }}
-                    />
-                    <span className="text-[12px]" style={{ color: theme.secondaryText }}>
-                        <span className="font-semibold" style={{ color: theme.primaryText }}>
-                            Trust this device for 30 days.
-                        </span>{' '}
-                        This browser will not ask for a code again until then.
-                    </span>
-                </label>
-
-                <button
-                    type="submit"
-                    disabled={verifying || code.trim().length < 6}
-                    className="flex h-11 w-full items-center justify-center gap-2 rounded-lg text-[13.5px] font-bold text-white shadow-sm transition hover:opacity-90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
-                    style={{ backgroundColor: primary }}
-                >
-                    {verifying ? (
-                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                    ) : (
-                        <KeyRound className="h-4 w-4" />
-                    )}
-                    {verifying ? 'Verifying…' : 'Verify & Continue'}
-                </button>
-            </form>
-        </>
-    );
-}
-
 // ── Section ──────────────────────────────────────────────────────────────────
 
 export function LoginSection({
@@ -366,7 +278,9 @@ export function LoginSection({
 
     // Shows the result of a provider round trip, which comes back in the URL,
     // and hands back a token when the account still needs a phone number.
-    const { mobileToken, clearMobileToken } = useSocialAuthResult();
+    const {
+        mobileToken, clearMobileToken, challengeToken: socialChallenge, finishTwoFactor, cancelTwoFactor,
+    } = useSocialAuthResult();
 
     // Disables the button while in flight so a double click cannot double post.
     const [submitting, setSubmitting] = React.useState(false);
@@ -451,23 +365,24 @@ export function LoginSection({
             setOtp('');
             return;
         }
+        if (result.requiresTwoFactor && result.challengeToken) {
+            setTwoFaChallenge(result.challengeToken);
+            setOtpSent(false);
+            setOtp('');
+            return;
+        }
         toast.success(result.message || 'Login successful');
         redirectToPortal();
     };
 
     // ── 2FA challenge ────────────────────────────────────────────────────────
-    // Set the moment `loginWebsiteClient` answers `requiresTwoFactor` — the
-    // password was right, but no session exists yet. Its presence is what
+    // Set the moment a login answers `requiresTwoFactor` — the password or the
+    // mobile code was right, but no session exists yet. Its presence is what
     // switches the card from the password form to the code-entry step; there
     // is deliberately no "step" enum, because this one flag already says which
     // screen to show.
     const [twoFaChallenge, setTwoFaChallenge] = React.useState<string | null>(null);
-    const [twoFaCode, setTwoFaCode] = React.useState('');
-    // Opt-in, not opt-out: this is a 30-day standing exemption from the code
-    // that survives logout, so it should be something somebody notices
-    // choosing — not something that happens unless they notice and uncheck it.
-    const [trustDevice, setTrustDevice] = React.useState(false);
-    const [verifyingTwoFa, setVerifyingTwoFa] = React.useState(false);
+    const challenge = twoFaChallenge ?? socialChallenge;
 
     // Verifies the credentials and stops there. There is no session to store and
     // nowhere to redirect to, so the toast IS the outcome — see the header note.
@@ -512,7 +427,7 @@ export function LoginSection({
     /**
      * Where a successful login (with or without a 2FA step) sends the
      * visitor. Pulled out because both `handleSubmit` (no 2FA) and
-     * `handleVerifyTwoFa` (2FA) end the same way — hand off to the portal — and
+     * TwoFactorStep (2FA) end the same way — hand off to the portal — and
      * writing it twice is how the two would eventually disagree about the
      * "portal not configured" message or the overlay behaviour.
      */
@@ -541,34 +456,6 @@ export function LoginSection({
 
         setRedirecting(true);
         window.location.assign(destination);
-    };
-
-    /** Step 2: the code (or a backup code) exchanged for the real session. */
-    const handleVerifyTwoFa = async (event: React.FormEvent) => {
-        event.preventDefault();
-        if (verifyingTwoFa || !twoFaChallenge) return;
-
-        if (twoFaCode.trim().length < 6) {
-            toast.error('Enter the 6-digit code from your authenticator app.');
-            return;
-        }
-
-        setVerifyingTwoFa(true);
-        const result = await verifyTwoFactorLogin({
-            challengeToken: twoFaChallenge,
-            code: twoFaCode.trim(),
-            trustDevice,
-        });
-        setVerifyingTwoFa(false);
-
-        if (!result.ok) {
-            toast.error(result.message);
-            setTwoFaCode('');
-            return;
-        }
-
-        toast.success(result.message || 'Login successful');
-        redirectToPortal();
     };
 
     // `/signup` and `/forgot-password` are both real routes now (2026-12-03).
@@ -689,18 +576,16 @@ export function LoginSection({
                     {/* ── Right: the form ─────────────────────────────────────────── */}
                     <div className="flex min-w-0 items-center justify-center bg-white px-0 py-2 sm:px-6 lg:py-8">
                         <div className="w-full min-w-0 max-w-[420px] rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-                        {twoFaChallenge ? (
+                        {challenge ? (
                             <TwoFactorStep
                                 theme={theme}
-                                primary={primary}
-                                tint={tint}
-                                code={twoFaCode}
-                                onCode={setTwoFaCode}
-                                trustDevice={trustDevice}
-                                onTrustDevice={setTrustDevice}
-                                verifying={verifyingTwoFa}
-                                onSubmit={handleVerifyTwoFa}
-                                onBack={() => { setTwoFaChallenge(null); setTwoFaCode(''); }}
+                                challengeToken={challenge}
+                                onBack={() => { setTwoFaChallenge(null); cancelTwoFactor(); }}
+                                onDone={(result) => {
+                                    if (socialChallenge) { finishTwoFactor(result); return; }
+                                    toast.success(result.message);
+                                    redirectToPortal();
+                                }}
                             />
                         ) : (
                         <>

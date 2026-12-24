@@ -24,6 +24,7 @@
 import * as React from 'react';
 import { toast } from 'sonner';
 import { Check, ChevronDown, Send, ShieldCheck, ArrowRight, ArrowLeft, X, Lock } from 'lucide-react';
+import type { TwoFactorResult } from '@/lib/auth-api';
 import { useWebsiteLanguage } from '../website-language-provider';
 
 // Success/verified state. Semantic, not the tenant's brand colour — a failed
@@ -758,15 +759,36 @@ const announce = (fn: () => void) => {
 };
 
 /**
+ * Signed in: say so, then go to the portal. The short wait lets the toast be painted before the
+ * navigation tears the page down.
+ */
+const enterPortal = (message: string) => {
+    toast.success(message);
+    const destination = resolveDestination();
+    if (destination) {
+        window.setTimeout(() => window.location.assign(destination), 600);
+    } else {
+        console.error(
+            `[auth] ${CLIENT_PORTAL_ENV} is not set, so a signed-in client cannot be ` +
+            'sent to the portal. Set it and redeploy.'
+        );
+    }
+};
+
+/**
  * Reads the outcome the callback appended to the URL, shows it, and strips the
  * params so a refresh does not replay it.
  *
  * Returns the mobile-link token when the account still has no phone number, so
  * the caller can open the verification step. A provider never tells us a phone
  * number, so that step can only happen after the round trip.
+ *
+ * `challengeToken`: the account has two-step sign-in, so nobody is signed in yet. The caller shows
+ * TwoFactorStep and hands its result to `finishTwoFactor`.
  */
 export function useSocialAuthResult() {
     const [mobileToken, setMobileToken] = React.useState<string | null>(null);
+    const [challengeToken, setChallengeToken] = React.useState<string | null>(null);
 
     // Held back while the mobile step runs, so "Login successful" lands LAST —
     // after the number and code — instead of before either.
@@ -778,6 +800,9 @@ export function useSocialAuthResult() {
         if (!outcome) return;
 
         const token = params.get('needs_mobile') === '1' ? params.get('link_token') : null;
+
+        // After the "#", so it never reaches a server log. Removed from the address below.
+        const challenge = new URLSearchParams(window.location.hash.slice(1)).get('challenge_token');
 
         if (outcome === 'success') {
             const name = params.get('name');
@@ -793,34 +818,10 @@ export function useSocialAuthResult() {
                 pendingSuccess.current = message;
                 setMobileToken(token);
             } else {
-                announce(() => toast.success(message));
-
-                /**
-                 * ── THIS WAS MISSING, AND IT IS THE WHOLE BUG ────────────────
-                 * A social sign-in came back to /login?auth=success, raised
-                 * this toast, tidied the URL and STOPPED. The visitor was
-                 * signed in — cookie set, session valid — and left staring at
-                 * the login form, which reads as the login having failed.
-                 *
-                 * The password path has always redirected (see handleSubmit in
-                 * login-section). Only the OAuth return did not, because it is
-                 * handled here, in a hook shared with signup, and nothing here
-                 * knew where the portal was.
-                 *
-                 * Deferred a tick so the toast is actually painted before the
-                 * navigation tears the page down — otherwise the visitor sees
-                 * no confirmation at all, just a jump.
-                 */
-                const destination = resolveDestination();
-                if (destination) {
-                    window.setTimeout(() => window.location.assign(destination), 600);
-                } else {
-                    console.error(
-                        `[auth] ${CLIENT_PORTAL_ENV} is not set, so a signed-in client cannot be ` +
-                        'sent to the portal. Set it and redeploy.'
-                    );
-                }
+                announce(() => enterPortal(message));
             }
+        } else if (outcome === 'two_factor' && challenge) {
+            setChallengeToken(challenge);
         } else if (outcome === 'cancelled') {
             announce(() => toast.message('Sign-in was cancelled.'));
         } else {
@@ -846,21 +847,21 @@ export function useSocialAuthResult() {
         setMobileToken(null);
         const message = pendingSuccess.current;
         pendingSuccess.current = null;
-        if (!message) return;
-        toast.success(message);
-        const destination = resolveDestination();
-        if (destination) {
-            // Same short defer as the no-mobile path, so the toast is painted first.
-            window.setTimeout(() => window.location.assign(destination), 600);
-        } else {
-            console.error(
-                `[auth] ${CLIENT_PORTAL_ENV} is not set, so a signed-in client cannot be ` +
-                'sent to the portal. Set it and redeploy.'
-            );
-        }
+        if (message) enterPortal(message);
     }, []);
 
-    return { mobileToken, clearMobileToken: finishMobileStep };
+    const finishTwoFactor = React.useCallback((result: TwoFactorResult) => {
+        setChallengeToken(null);
+        if (result.mobileToken) {
+            pendingSuccess.current = result.message;
+            setMobileToken(result.mobileToken);
+        } else {
+            enterPortal(result.message);
+        }
+    }, []);
+    const cancelTwoFactor = React.useCallback(() => setChallengeToken(null), []);
+
+    return { mobileToken, clearMobileToken: finishMobileStep, challengeToken, finishTwoFactor, cancelTwoFactor };
 }
 
 // -- Mobile verification after a social sign-in ------------------------------
@@ -910,14 +911,39 @@ export function MobileVerifyDialog({
     const [otp, setOtp] = React.useState('');
     const [sent, setSent] = React.useState(false);
     const [busy, setBusy] = React.useState(false);
+    const [error, setError] = React.useState('');
+    const [resendIn, setResendIn] = React.useState(0);
+
+    React.useEffect(() => {
+        if (resendIn <= 0) return;
+        const id = window.setTimeout(() => setResendIn((left) => left - 1), 1000);
+        return () => window.clearTimeout(id);
+    }, [resendIn]);
+
+    // A code belongs to the number it was sent to: another number needs a new one.
+    const changeNumber = (apply: () => void) => {
+        apply();
+        setSent(false);
+        setOtp('');
+        setError('');
+        setResendIn(0);
+    };
+
+    const fail = (err: unknown) => {
+        const { message } = err as Error;
+        setError(message);
+        toast.error(message);
+    };
 
     const send = async () => {
         setBusy(true);
+        setError('');
+        setOtp('');
         try {
             const result = await postMobile('send-otp', { token, dial_code: dialCode, mobile });
             setSent(true);
-            // Delivery is not wired up — there is no SMS provider in the
-            // backend — so in development the code comes back in the response.
+            setResendIn(Number(result?.resend_in) || 60);
+            // Only a development server that sends nothing returns the code.
             if (result?.dev_code) {
                 setOtp(String(result.dev_code));
                 toast.message(`Development code: ${result.dev_code}`);
@@ -925,7 +951,9 @@ export function MobileVerifyDialog({
                 toast.success('Verification code sent.');
             }
         } catch (err) {
-            toast.error((err as Error).message);
+            // Nothing was sent and no code is valid now: back to "Send OTP", to try again.
+            setSent(false);
+            fail(err);
         } finally {
             setBusy(false);
         }
@@ -933,12 +961,13 @@ export function MobileVerifyDialog({
 
     const verify = async () => {
         setBusy(true);
+        setError('');
         try {
             await postMobile('verify', { token, dial_code: dialCode, mobile, otp });
             // `onDone` raises the sign-in confirmation — see finishMobileStep.
             onDone();
         } catch (err) {
-            toast.error((err as Error).message);
+            fail(err);
         } finally {
             setBusy(false);
         }
@@ -946,8 +975,8 @@ export function MobileVerifyDialog({
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-4">
-            <div className="w-full min-w-0 max-w-[420px] rounded-2xl bg-white p-6 shadow-xl">
-                <h2 className="break-words text-[18px] font-black tracking-tight text-slate-900">
+            <div role="dialog" aria-modal="true" aria-labelledby="social-mobile-title" className="max-h-full w-full min-w-0 max-w-[420px] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+                <h2 id="social-mobile-title" className="break-words text-[18px] font-black tracking-tight text-slate-900">
                     Verify your mobile number
                 </h2>
                 <p className="mt-1 break-words text-[12.5px] leading-5 text-slate-500">
@@ -959,9 +988,9 @@ export function MobileVerifyDialog({
                         primary={primary}
                         label="Mobile Number"
                         value={mobile}
-                        onChange={setMobile}
+                        onChange={(value) => changeNumber(() => setMobile(value))}
                         dialCode={dialCode}
-                        onDialCodeChange={setDialCode}
+                        onDialCodeChange={(value) => changeNumber(() => setDialCode(value))}
                         id="social-mobile"
                     />
 
@@ -973,6 +1002,8 @@ export function MobileVerifyDialog({
                             <OtpInput primary={primary} value={otp} onChange={setOtp} />
                         </div>
                     )}
+
+                    {error ? <p role="alert" className="break-words text-[12px] font-medium text-rose-600">{error}</p> : null}
 
                     <button
                         type="button"
@@ -989,11 +1020,11 @@ export function MobileVerifyDialog({
                             <button
                                 type="button"
                                 onClick={send}
-                                disabled={busy}
-                                className="text-[12px] font-semibold hover:underline disabled:opacity-50"
+                                disabled={busy || resendIn > 0}
+                                className="min-h-11 text-[12px] font-semibold hover:underline disabled:no-underline disabled:opacity-60"
                                 style={{ color: primary }}
                             >
-                                Resend code
+                                {resendIn > 0 ? `Resend code in ${resendIn}s` : 'Resend code'}
                             </button>
                         </div>
                     )}

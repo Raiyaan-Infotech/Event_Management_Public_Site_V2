@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { currentHost, loadSite } from '@/lib/site';
 
 /** Fixed routes every tenant has. */
-const CORE_PATHS = ['', '/features', '/templates', '/pricing', '/how-it-works', '/contact', '/gallery'];
+const CORE_PATHS = ['', '/features', '/templates', '/pricing', '/how-it-works', '/contact', '/gallery', '/delete-account'];
 
 /**
  * Per-tenant sitemap: the core pages plus whatever custom pages the admin

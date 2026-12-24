@@ -179,11 +179,16 @@ export interface VerifyTwoFactorPayload {
     trustDevice?: boolean;
 }
 
+export interface TwoFactorResult extends RegisterResult {
+    /** After Google: the account still has no mobile number, so the phone step follows. */
+    mobileToken?: string;
+}
+
 /**
  * Step 2 of a 2FA-gated login. Succeeding here is what actually sets the
  * session cookie — `loginWebsiteClient` returning `requiresTwoFactor` does not.
  */
-export async function verifyTwoFactorLogin(payload: VerifyTwoFactorPayload): Promise<RegisterResult> {
+export async function verifyTwoFactorLogin(payload: VerifyTwoFactorPayload): Promise<TwoFactorResult> {
     try {
         const response = await fetch(`${API_BASE}/public/website-clients/login/2fa/verify`, {
             method: 'POST',
@@ -210,7 +215,11 @@ export async function verifyTwoFactorLogin(payload: VerifyTwoFactorPayload): Pro
             };
         }
 
-        return { ok: true, message: body.message || 'Login successful' };
+        return {
+            ok: true,
+            message: body.message || 'Login successful',
+            mobileToken: body.data?.needs_mobile ? body.data.link_token : undefined,
+        };
     } catch {
         return { ok: false, message: 'Could not reach the server. Please try again.' };
     }
@@ -259,18 +268,24 @@ export async function requestLoginOtp(payload: { mobile: string; dial_code?: str
     }
 }
 
-/** Step 2: check the code. Success sets the session cookie, like the email login. */
-export async function verifyLoginOtp(payload: { mobile: string; otp: string }): Promise<{ ok: boolean; message: string }> {
+/**
+ * Step 2: check the code. Success sets the session cookie, like the email login, or asks for the
+ * two-step code (`requiresTwoFactor`). `two_factor` tells the server that this page can ask for it.
+ */
+export async function verifyLoginOtp(payload: { mobile: string; otp: string }): Promise<LoginResult> {
     try {
         const response = await fetch(`${API_BASE}/public/website-clients/login/otp/verify`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
-            body: JSON.stringify(payload),
+            body: JSON.stringify({ ...payload, two_factor: true }),
         });
         const body = await readJson(response);
         if (!response.ok || !body?.success) {
             return { ok: false, message: body?.message || 'That code is not right. Please try again.' };
+        }
+        if (body.data?.requires_2fa) {
+            return { ok: true, message: body.message, requiresTwoFactor: true, challengeToken: body.data.challenge_token };
         }
         return { ok: true, message: body.message || 'Login successful' };
     } catch {

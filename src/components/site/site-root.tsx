@@ -49,6 +49,7 @@ import {
 import { LoginSection } from './sections/login-section';
 import { SignupSection } from './sections/signup-section';
 import { ForgotPasswordSection } from './sections/forgot-password-section';
+import { DeleteAccountSection } from './sections/delete-account-section';
 import { WebsiteLanguageProvider, useWebsiteLanguage } from './website-language-provider';
 
 function SiteRootInner({ bundle, initialPage = 'home' }: { bundle: SiteBundle; initialPage?: string }) {
@@ -401,6 +402,9 @@ function extractList(raw: unknown): AnyRecord[] {
     ),
     'forgot-password': (
       <ForgotPasswordSection theme={theme} companyName={companyName} onNavigate={handleNavigate} />
+    ),
+    'delete-account': (
+      <DeleteAccountSection theme={theme} onNavigate={handleNavigate} />
     ),
   };
 
